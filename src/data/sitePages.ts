@@ -1,7 +1,7 @@
 export const sitePages: Record<string, { title: string; description: string; noindex?: boolean }> = {
   '/': { title: 'Oráculo de Luz Rey · Una carta, otra perspectiva', description: 'Descubre tu carta diaria gratuita. Explora cuatro oráculos, aprende los significados del tarot y encuentra preguntas para conocerte mejor.' },
   '/oracle': { title: 'Los cuatro oráculos: elige tu mazo', description: 'Naturaleza, Bestiario Mítico, Oficios Perdidos y Emociones. Elige un mazo para tu lectura diaria y explora sus símbolos.' },
-  '/daily-card': { title: 'Carta del día gratis', description: 'Haz una pausa y descubre tu carta del día: un símbolo, una pregunta y una propuesta de reflexión. Sin registro.' },
+  '/daily-card': { title: 'Carta del día gratis: tu carta diaria del oráculo', description: 'Haz una pausa y descubre tu carta del día: un símbolo, una pregunta y una propuesta de reflexión. Sin registro.' },
   '/archive': { title: 'Biblioteca de cartas del oráculo', description: 'Consulta libremente los significados, preguntas y prácticas de las cartas de Naturaleza, Bestiario, Oficios Perdidos y Emociones.' },
   '/guide': { title: 'Cómo usar el oráculo: guía de reflexión', description: 'Aprende a elegir un mazo, interpretar una carta y llevar sus preguntas a tu vida cotidiana con la guía del Oráculo de Luz Rey.' },
   '/horoscope': { title: 'Signos y reflexión: doce lecturas simbólicas', description: 'Explora los signos como imágenes para pensar sobre rutinas, recursos, relaciones y proyectos. Lecturas revisadas sin predicciones diarias.' },
@@ -12,7 +12,7 @@ export const sitePages: Record<string, { title: string; description: string; noi
   '/spread/archive': { title: 'Los 78 arcanos del tarot', description: 'Biblioteca del Tarot Maestro: consulta los arcanos mayores, menores y figuras de la corte con sus significados.' },
   '/moon': { title: 'Fase lunar y reflexión diaria', description: 'Explora el ciclo de la Luna y encuentra una propuesta de reflexión vinculada a los oráculos.' },
   '/meditation': { title: 'Sonidos para meditar', description: 'Acompaña tu pausa con paisajes sonoros de bosque, fuego, agua y noche. Tú eliges cuándo activar el sonido.' },
-  '/blog': { title: 'Bitácora: símbolos y autoconocimiento', description: 'Artículos y reflexiones para explorar los símbolos del tarot, los oráculos y la práctica de llevar un diario.' },
+  '/blog': { title: 'Bitácora: interpretación de cartas del oráculo y tarot', description: 'Artículos sobre interpretación de cartas del oráculo y del tarot, símbolos y autoconocimiento, y la práctica de llevar un diario.' },
   '/about': { title: 'Sobre Oráculo de Luz Rey', description: 'Conoce el propósito del proyecto: un espacio gratuito de exploración simbólica y reflexión personal.' },
   '/contact': { title: 'Contacto', description: 'Contacta con Oráculo de Luz Rey para preguntas, comentarios o incidencias.' },
   '/privacy': { title: 'Privacidad', description: 'Cómo se tratan los datos, las consultas y el historial en Oráculo de Luz Rey.' },
