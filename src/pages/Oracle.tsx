@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { DeckSelector } from '../components/DeckSelector';
 import { OracleCard } from '../components/OracleCard';
-import { ChatRoom } from '../components/ChatRoom';
 import { WaitPopup } from '../components/WaitPopup';
 import { useDailyDraw } from '../hooks/useDailyDraw';
 import { type OracleDeck } from '../data/oracles';
@@ -19,30 +18,13 @@ export function OraclePage({ language, decks }: OraclePageProps) {
     const [selectedDeckId, setSelectedDeckId] = useState<string | null>(null);
     const [showWaitPopup, setShowWaitPopup] = useState(false);
     const [isDrawing, setIsDrawing] = useState(false);
-    const location = useLocation();
-
-    // Reset view when navigating to the root oracle page from the menu
-    useEffect(() => {
-        if (location.pathname === '/oracle') {
-            setSelectedDeckId(null);
-        }
-        window.scrollTo(0, 0);
-    }, [location.pathname]);
-
-    // Force immediate cleanup when unmounting to prevent visual artifacts
-    useEffect(() => {
-        return () => {
-            setSelectedDeckId(null);
-            setShowWaitPopup(false);
-            setIsDrawing(false);
-        };
-    }, []);
 
     const oracleDecks = decks.filter(d => ['nature', 'monsters', 'trades', 'emotions'].includes(d.id));
     const { currentCard, currentLens, drawnDeckId, timeLeft, drawCard } = useDailyDraw(oracleDecks);
     const t = translations[language].app;
 
     const handleDeckSelect = (deckId: string) => {
+        if (isDrawing) return;
         // If they already drew today from COMPLEMENTING decks (Oracle)
         if (currentCard && drawnDeckId !== deckId) {
             setShowWaitPopup(true);
@@ -62,18 +44,18 @@ export function OraclePage({ language, decks }: OraclePageProps) {
     const selectedDeck = oracleDecks.find(d => d.id === selectedDeckId);
 
     return (
-        <main style={{ flex: 1, padding: '2rem 1rem' }}>
+        <main style={{ flex: 1, padding: 'clamp(1rem, 3vw, 2rem) 1rem', width: '100%' }}>
             {!selectedDeckId ? (
                 <motion.div
                     key="selector"
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
                 >
                     <header style={{ textAlign: 'center', marginBottom: '4rem' }}>
-                        <h1 className="cinzel gold-text shimmer" style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>
+                        <h1 className="cinzel gold-text shimmer" style={{ fontSize: 'clamp(2rem, 8vw, 3.5rem)', marginBottom: '1rem' }}>
                             {t.title}
                         </h1>
-                        <p className="serif" style={{ color: 'var(--text-secondary)', fontSize: '1.2rem', fontStyle: 'italic', maxWidth: '700px', margin: '0 0 1.5rem auto' }}>
+                        <p className="serif" style={{ color: 'var(--text-secondary)', fontSize: 'clamp(1rem, 3vw, 1.2rem)', fontStyle: 'italic', maxWidth: '700px', margin: '0 auto 1.5rem' }}>
                             {t.selector.subtitle}
                         </p>
                         <Link
@@ -105,9 +87,9 @@ export function OraclePage({ language, decks }: OraclePageProps) {
             ) : (
                 <motion.div
                     key="deck-view"
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={false}
                     animate={{ opacity: 1, x: 0 }}
-                    style={{ maxWidth: '1000px', margin: '0 auto' }}
+                    style={{ maxWidth: '1000px', margin: '0 auto', width: '100%' }}
                 >
                     <button
                         onClick={() => setSelectedDeckId(null)}
@@ -139,18 +121,13 @@ export function OraclePage({ language, decks }: OraclePageProps) {
                                 lens={currentLens || 'present'}
                                 language={language}
                             />
-                            <ChatRoom
-                                deckId={selectedDeckId}
-                                deckName={selectedDeck?.name || ''}
-                                language={language}
-                            />
                         </div>
                     ) : (
                         <div style={{ textAlign: 'center', padding: '4rem 0' }}>
                             {isDrawing && (
                                 <motion.div
                                     key="drawing"
-                                    initial={{ opacity: 0 }}
+                                    initial={false}
                                     animate={{ opacity: 1 }}
                                     style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2rem' }}
                                 >

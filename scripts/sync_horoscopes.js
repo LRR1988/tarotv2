@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY;
-const OPENROUTER_API_KEY = process.env.VITE_OPENROUTER_API_KEY;
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
 if (!SUPABASE_URL || !SUPABASE_KEY || !OPENROUTER_API_KEY) {
     console.error('Missing environment variables. Check .env');
@@ -12,23 +12,7 @@ if (!SUPABASE_URL || !SUPABASE_KEY || !OPENROUTER_API_KEY) {
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const MODELS = [
-    'z-ai/glm-4.5-air:free',
-    'tngtech/deepseek-tng-r1t2-chimera:free',
-    'tngtech/deepseek-r1t-chimera:free',
-    'deepseek/deepseek-r1-0528:free',
-    'tngtech/tng-r1t-chimera:free',
-    'nvidia/nemotron-3-nano-30b-a3b:free',
-    'meta-llama/llama-3.3-70b-instruct:free',
-    'google/gemma-3-27b:free',
-    'arcee-ai/trinity-large-preview:free',
-    'qwen/qwen3-coder-480b-a35b:free',
-    'openai/gpt-oss-120b:free',
-    'google/gemini-2-0-flash-experimental:free',
-    'arcee-ai/trinity-mini:free',
-    'openai/gpt-oss-20b:free',
-    'upstage/solar-pro-3:free'
-];
+const MODELS = [process.env.OPENROUTER_MODEL || 'openrouter/free'];
 
 const zodiacSigns = [
     'Aries', 'Tauro', 'Géminis', 'Cáncer', 'Leo', 'Virgo',
@@ -41,6 +25,7 @@ async function callOpenRouter(prompt) {
             console.log(`Trying model: ${model}...`);
             const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
                 method: "POST",
+                signal: AbortSignal.timeout(30000),
                 headers: {
                     "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
                     "Content-Type": "application/json",

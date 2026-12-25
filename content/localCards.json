@@ -1,0 +1,24 @@
+[
+  {
+    "id": "nature-micelio",
+    "deck_id": "nature",
+    "name": "El Micelio",
+    "type": "nature",
+    "image": "https://oraculoluzrey.com/assets/cards/natture/micelio.webp",
+    "card_type": null,
+    "rank": null,
+    "suit": null,
+    "number": null
+  },
+  {
+    "id": "monsters-hidra",
+    "deck_id": "monsters",
+    "name": "La Hidra",
+    "type": "monsters",
+    "image": "https://oraculoluzrey.com/assets/cards/monsters/hidra.webp",
+    "card_type": null,
+    "rank": null,
+    "suit": null,
+    "number": null
+  }
+]

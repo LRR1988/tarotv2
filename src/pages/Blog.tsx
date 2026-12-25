@@ -1,160 +1,47 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { Calendar, Tag, BookOpen } from 'lucide-react';
-import { fetchBlogPosts, type BlogPost } from '../lib/blogService';
-import { type Language } from '../data/translations';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowUpRight, Search } from 'lucide-react';
+import { getPublishedPosts } from '../lib/blogService';
+import type { Language } from '../data/translations';
+import { optimizeImageUrl } from '../lib/imageUtils';
+import { slugify } from '../lib/cardPaths';
 
-interface BlogPageProps {
-    language: Language;
-}
+const topics = [
+  { id: 'tarot_master', es: 'Tarot', en: 'Tarot' },
+  { id: 'nature', es: 'Naturaleza', en: 'Nature' },
+  { id: 'emotions', es: 'Emociones', en: 'Emotions' },
+  { id: 'monsters', es: 'Bestiario mítico', en: 'Mythical creatures' },
+  { id: 'trades', es: 'Oficios perdidos', en: 'Lost crafts' },
+];
 
-export function BlogPage({ language }: BlogPageProps) {
-    const [posts, setPosts] = useState<BlogPost[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+export function BlogPage({ language }: { language: Language }) {
+  const es = language === 'es';
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const topic = params.get('tema') ?? 'all';
+  const posts = getPublishedPosts();
+  const filtered = posts.filter(post => (topic === 'all' || post.deck_id === topic) && slugify([post.title, post.excerpt, ...post.tags].join(' ')).includes(slugify(query)));
+  const changeFilter = (key: string, value: string) => setParams(current => {
+    const next = new URLSearchParams(current);
+    if (!value || value === 'all') next.delete(key); else next.set(key, value);
+    return next;
+  }, { replace: true });
 
-    useEffect(() => {
-        const loadPosts = async () => {
-            const data = await fetchBlogPosts();
-            setPosts(data);
-            setIsLoading(false);
-        };
-        loadPosts();
-    }, []);
-
-    const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString(language === 'es' ? 'es-ES' : 'en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        });
-    };
-
-    return (
-        <main style={{ flex: 1, padding: '4rem 1rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                style={{ textAlign: 'center', marginBottom: '4rem' }}
-            >
-                <h1 className="cinzel gold-text shimmer" style={{ fontSize: '3rem', marginBottom: '1rem' }}>
-                    {language === 'es' ? 'Bitácora del Oráculo' : 'Oracle Journal'}
-                </h1>
-                <p className="serif" style={{ fontSize: '1.2rem', color: 'var(--text-secondary)', fontStyle: 'italic' }}>
-                    {language === 'es'
-                        ? 'Reflexiones semanales, simbología y sabiduría arcana.'
-                        : 'Weekly reflections, symbology, and arcane wisdom.'}
-                </p>
-                <div style={{ width: '60px', height: '2px', background: 'var(--gold)', margin: '2rem auto' }} />
-            </motion.div>
-
-            {isLoading ? (
-                <div className="serif gold-text" style={{ fontSize: '1.2rem', opacity: 0.7 }}>
-                    {language === 'es' ? 'Recuperando pergaminos...' : 'Retrieving scrolls...'}
-                </div>
-            ) : posts.length === 0 ? (
-                <div className="glass" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                    <BookOpen size={48} style={{ marginBottom: '1rem', opacity: 0.5 }} />
-                    <p>{language === 'es' ? 'La biblioteca está silenciosa por ahora.' : 'The library is silent for now.'}</p>
-                </div>
-            ) : (
-                <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))',
-                    gap: '2.5rem',
-                    width: '100%',
-                    maxWidth: '1200px',
-                    padding: '0 1rem'
-                }}>
-                    {posts.map((post, index) => (
-                        <motion.div
-                            key={post.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                        >
-                            <Link
-                                to={`/blog/${post.slug}`}
-                                style={{ textDecoration: 'none', color: 'inherit', display: 'block', height: '100%' }}
-                            >
-                                <motion.div
-                                    className="glass"
-                                    whileHover={{ y: -8, boxShadow: '0 20px 40px rgba(197, 160, 89, 0.15)' }}
-                                    style={{
-                                        height: '100%',
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        borderRadius: '16px',
-                                        overflow: 'hidden',
-                                        border: '1px solid rgba(197, 160, 89, 0.15)',
-                                        transition: 'all 0.3s ease'
-                                    }}
-                                >
-                                    {post.image_url && (
-                                        <div style={{ height: '200px', overflow: 'hidden', position: 'relative' }}>
-                                            <div style={{
-                                                position: 'absolute', inset: 0,
-                                                background: 'linear-gradient(to top, rgba(5,5,8,0.8), transparent)'
-                                            }} />
-                                            <img
-                                                src={post.image_url}
-                                                alt={post.title}
-                                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                            />
-                                            {post.deck_id && (
-                                                <div style={{
-                                                    position: 'absolute', top: '1rem', right: '1rem',
-                                                    background: 'rgba(5,5,8,0.7)', backdropFilter: 'blur(5px)',
-                                                    padding: '0.4rem 0.8rem', borderRadius: '20px',
-                                                    fontSize: '0.7rem', color: 'var(--gold)', border: '1px solid rgba(197, 160, 89, 0.3)'
-                                                }}>
-                                                    {post.deck_id.toUpperCase()}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    <div style={{ padding: '2rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                                        <div style={{ display: 'flex', gap: '1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                                                <Calendar size={14} />
-                                                <span>{formatDate(post.published_at)}</span>
-                                            </div>
-                                        </div>
-
-                                        <h2 className="cinzel gold-text" style={{ fontSize: '1.4rem', marginBottom: '1rem', lineHeight: '1.4' }}>
-                                            {post.title}
-                                        </h2>
-
-                                        <p style={{ color: 'var(--text-secondary)', lineHeight: '1.6', fontSize: '0.95rem', flex: 1, marginBottom: '2rem' }}>
-                                            {post.excerpt}
-                                        </p>
-
-                                        {post.tags && post.tags.length > 0 && (
-                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: 'auto' }}>
-                                                {post.tags.slice(0, 3).map(tag => (
-                                                    <span key={tag} style={{
-                                                        background: 'rgba(197, 160, 89, 0.1)',
-                                                        padding: '0.3rem 0.8rem',
-                                                        borderRadius: '15px',
-                                                        fontSize: '0.75rem',
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        gap: '0.3rem',
-                                                        color: 'var(--gold-light)'
-                                                    }}>
-                                                        <Tag size={12} /> {tag}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                </motion.div>
-                            </Link>
-                        </motion.div>
-                    ))}
-                </div>
-            )}
-        </main>
-    );
+  return <main className="blog-page">
+    <header className="page-intro"><p className="eyebrow">{es ? 'LECTURAS PARA PROFUNDIZAR' : 'READ A LITTLE FURTHER'}</p><h1 className="serif">{es ? 'Bitácora del Oráculo' : 'Oracle Journal'}</h1><p>{es ? 'Explora los símbolos, sus historias y las preguntas que nos ayudan a conocernos. Elige un tema o busca lo que hoy te interesa.' : 'Explore symbols, their stories and questions for self-reflection. Choose a topic or search for what interests you today.'}</p></header>
+    <p className="reading-note">{es ? 'Si estás empezando, las guías incluyen una tirada comentada, comparaciones de cartas y un taller de preguntas.' : 'Start with the practical guides: a worked reading, card comparisons and a question workshop.'} <Link to="/guide">{es ? 'Ver las guías prácticas' : 'Explore practical guides'}</Link></p>
+    <div className="library-tools">
+      <label className="search-field"><Search size={18} aria-hidden="true" /><span className="sr-only">{es ? 'Buscar artículos' : 'Search articles'}</span><input type="search" value={query} placeholder={es ? 'Tarot, equilibrio, naturaleza…' : 'Tarot, balance, nature…'} onChange={event => changeFilter('q', event.target.value)} /></label>
+      <label><span className="sr-only">{es ? 'Filtrar por tema' : 'Filter by topic'}</span><select value={topic} onChange={event => changeFilter('tema', event.target.value)}><option value="all">{es ? 'Todos los temas' : 'All topics'}</option>{topics.map(item => <option key={item.id} value={item.id}>{es ? item.es : item.en}</option>)}</select></label>
+      <span role="status">{filtered.length} {es ? 'artículos' : 'articles'}</span>
+      {(query || topic !== 'all') && <button className="text-button" onClick={() => setParams({}, { replace: true })}>{es ? 'Limpiar filtros' : 'Clear filters'}</button>}
+    </div>
+    <div className="blog-grid">{filtered.map(post => {
+      const category = topics.find(item => item.id === post.deck_id);
+      return <article className="blog-card" key={post.id}><Link to={`/blog/${post.slug}`} state={{ blogSearch: params.toString() }}>
+        <div className="blog-art"><img src={optimizeImageUrl(post.image_url, 900)} alt="" loading="lazy" decoding="async" width="600" height="360" /></div>
+        <div className="blog-card-copy"><p className="eyebrow">{category ? (es ? category.es : category.en) : (es ? 'Reflexiones' : 'Reflections')}</p><h2 className="serif">{post.title}</h2><p>{post.excerpt}</p><div className="blog-card-footer"><time dateTime={post.published_at}>{new Date(post.published_at).toLocaleDateString(es ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</time><span>{es ? 'Leer artículo' : 'Read article'}<ArrowUpRight size={16} aria-hidden="true" /></span></div></div>
+      </Link></article>;
+    })}</div>
+    {!filtered.length && <div className="journal-empty"><h2 className="serif">{es ? 'No encontramos esa lectura' : 'No matching articles'}</h2><p>{es ? 'Prueba otra palabra o vuelve a ver todos los temas.' : 'Try another word or browse all topics again.'}</p><button className="secondary-action" onClick={() => setParams({}, { replace: true })}>{es ? 'Ver todos los artículos' : 'Show all articles'}</button></div>}
+  </main>;
 }

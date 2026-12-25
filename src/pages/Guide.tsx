@@ -1,151 +1,33 @@
-import { motion } from 'framer-motion';
-import { HelpCircle, ArrowLeft, Sparkles, Clock, Eye, Leaf, Skull, Hammer, Heart } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { translations, type Language } from '../data/translations';
+﻿import { Link } from 'react-router-dom';
+import type { Language } from '../data/translations';
 
-interface GuidePageProps {
-    language: Language;
+export function GuidePage({ language }: { language: Language }) {
+  return <main className="editorial-page learning-guide">
+    <p className="eyebrow">EMPIEZA POR AQUÍ</p>
+    <h1 className="serif">Cómo usar las cartas para reflexionar</h1>
+    <p className="detail-lead">Una imagen, una pregunta y una observación que puedas llevar a tu vida. No necesitas experiencia con el tarot ni creer que una carta conoce tu futuro.</p>
+    {language === 'en' && <p className="reading-note">These practical guides are currently available in Spanish.</p>}
+    <nav className="guide-contents" aria-label="Contenido de la guía"><a href="#primera-lectura">Tu primera lectura</a><a href="#elegir-mazo">Elegir un mazo</a><a href="#aprender">Ejemplos y guías</a><a href="#dudas">Dudas habituales</a></nav>
+    <section id="primera-lectura"><h2 className="serif">Tu primera lectura, en cinco minutos</h2>
+      <ol className="guide-steps"><li><strong>Sitúa la pregunta.</strong> Elige una escena concreta: una tarea que quieres empezar, una conversación pendiente o una decisión pequeña. Anota lo que sabes y lo que estás suponiendo. Evita nombres y datos privados si vas a pedir una ampliación con IA.</li>
+        <li><strong>Mira una carta.</strong> En «Mi carta de hoy» se seleccionan al azar una carta y una perspectiva. La selección no demuestra una relación con tu situación. Si prefieres elegir conscientemente un símbolo, la biblioteca se puede explorar sin límite.</li>
+        <li><strong>Lee y contrasta.</strong> Pregúntate qué parte encaja con hechos concretos y cuál no. «Me recuerda a…» expresa una asociación tuya; «esto va a ocurrir» afirma algo que la carta no puede comprobar.</li>
+        <li><strong>Escribe algo propio.</strong> Usa la pregunta de la carta para dejar una nota en el diario. Puede ser una observación, una duda o una pequeña acción. No necesitas copiar el significado completo.</li>
+        <li><strong>Vuelve a la situación.</strong> Comprueba fuera de la web la información que falte. Si decides actuar, elige un paso posible y una forma de revisarlo. También puedes terminar sin una conclusión.</li></ol>
+      <p>Por ejemplo, si aparece El Árbol mientras piensas en un proyecto, puedes revisar qué horario o apoyo lo sostendría. Eso no implica que el proyecto vaya a crecer por haber salido esa carta. La pregunta te ayuda a pensar; los recursos y las decisiones se comprueban en la práctica.</p>
+      <Link className="primary-action" to="/daily-card">Descubrir mi carta de hoy</Link>
+    </section>
+    <section id="elegir-mazo"><h2 className="serif">Qué aporta cada mazo</h2><p>Los cuatro oráculos tienen treinta cartas cada uno. El Tarot Maestro conserva sus setenta y ocho cartas. Puedes usar el lenguaje que te resulte más cercano, sin convertirlo en una etiqueta sobre tu personalidad.</p>
+      <dl className="guide-definitions"><dt>Naturaleza</dt><dd>Imágenes de ciclos, entornos y apoyos. La Semilla permite pensar en un comienzo pequeño; El Micelio, en las contribuciones que lo sostienen.</dd><dt>Emociones</dt><dd>Preguntas para distinguir experiencias cercanas. Calma mira el ritmo; Serenidad, cómo respondes a una dificultad. No son diagnósticos.</dd><dt>Bestiario</dt><dd>Criaturas como recursos literarios. El Grifo puede ayudar a concretar un límite; La Hidra, a mirar un problema que reaparece. Son interpretaciones de este proyecto, no explicaciones universales de sus mitos.</dd><dt>Oficios</dt><dd>Maneras de hacer y organizar. El Cartógrafo propone criterios para comparar opciones; el Custodio del Tiempo ayuda a reservar un espacio posible.</dd><dt>Tarot</dt><dd>Arcanos, palos y figuras para explorar situaciones desde varias posiciones. Lee primero qué pregunta representa cada lugar de la tirada; después relaciona la carta con esa pregunta.</dd></dl>
+    </section>
+    <section><h2 className="serif">Pasado, presente y futuro son enfoques</h2><p>El pasado invita a recordar una experiencia que tú conoces. El presente propone una observación sobre lo que ocurre. El futuro plantea preparación y posibilidades, sin afirmar que un hecho vaya a suceder. En la ficha completa puedes consultar los tres enfoques; no necesitas esperar al día siguiente para aprenderlos.</p><p>Una práctica breve es opcional. Adáptala a tus circunstancias o déjala pasar. No hay un ritual obligatorio ni una acción que garantice un resultado.</p></section>
+    <section id="aprender"><h2 className="serif">Aprende con ejemplos completos</h2><div className="guide-links">
+      <Link to="/guide/preguntas-utiles"><span>01 · PREPARAR</span><h3>Una pregunta que puedas trabajar</h3><p>Reformula dudas generales y prueba el taller de preguntas, sin enviar tu texto.</p></Link>
+      <Link to="/guide/lectura-comentada"><span>02 · INTERPRETAR</span><h3>Una lectura de tres cartas comentada</h3><p>De los hechos a la síntesis: La Semilla, Dos de Espadas y Ocho de Oros.</p></Link>
+      <Link to="/guide/comparar-cartas"><span>03 · DISTINGUIR</span><h3>Cartas parecidas, preguntas diferentes</h3><p>Compara Calma y Serenidad, Culpa y Remordimiento, los dos Soles y otros símbolos cercanos.</p></Link>
+      <Link to="/guide/diario-de-cartas"><span>04 · REVISAR</span><h3>Un diario al que tenga sentido volver</h3><p>Una plantilla, una entrada de ejemplo y cómo guardar una copia de tus notas.</p></Link>
+    </div></section>
+    <section id="dudas"><h2 className="serif">Dudas antes de empezar</h2><h3>¿Por qué una consulta diaria?</h3><p>Es una decisión del funcionamiento de esta web para dar espacio a la lectura. No es una regla del tarot. La biblioteca, las guías y el recorrido siguen abiertos aunque ya hayas sacado tu carta.</p><h3>¿Y si la carta se repite o no encaja?</h3><p>Una selección al azar puede repetirse. No demuestra que haya un mensaje pendiente. Si la lectura no encaja, puedes anotarlo, explorar otra ficha en la biblioteca o dejar la práctica para otro momento.</p><h3>¿Necesito la interpretación de IA?</h3><p>No. Los significados, las preguntas y las prácticas están disponibles sin ella. La ampliación es opcional, tiene límites de disponibilidad y puede equivocarse. No recibe las notas privadas de tu diario.</p><h3>¿Por dónde sigo si quiero algo guiado?</h3><p><Link to="/journey">Siete pasos para empezar algo</Link> acompaña una idea desde una primera prueba hasta su revisión. Puedes hacerlo en la web o con el <Link to="/notebook">cuaderno imprimible</Link>, sin completar todos los pasos seguidos.</p></section>
+    <p className="reading-note">Contenido de reflexión y entretenimiento. Las cartas no sustituyen información verificable ni asesoramiento profesional. <Link to="/editorial">Lee nuestro criterio editorial.</Link></p>
+  </main>;
 }
-
-export const GuidePage = ({ language }: GuidePageProps) => {
-    const t = translations[language].userGuide;
-    const navigate = useNavigate();
-
-    return (
-        <main style={{ flex: 1, padding: '2rem 1rem' }}>
-            <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                style={{ maxWidth: '850px', margin: '0 auto' }}
-            >
-                <button
-                    onClick={() => navigate('/')}
-                    className="cinzel hover-gold"
-                    style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--gold)',
-                        cursor: 'pointer',
-                        marginBottom: '2rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem'
-                    }}
-                >
-                    <ArrowLeft size={18} />
-                    {language === 'es' ? 'Volver al Oráculo' : 'Back to Oracle'}
-                </button>
-
-                <div className="glass" style={{ padding: '4rem', borderRadius: '32px', position: 'relative', overflow: 'hidden' }}>
-                    <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-                        <HelpCircle className="gold-text shimmer" size={60} style={{ marginBottom: '1.5rem' }} />
-                        <h1 className="cinzel gold-text" style={{ fontSize: '3rem', marginBottom: '1rem' }}>{t.title}</h1>
-                        <p className="serif" style={{ color: 'var(--text-secondary)', fontSize: '1.2rem', fontStyle: 'italic', maxWidth: '600px', margin: '0 auto' }}>
-                            {language === 'es' ? 'Como navegar por los misterios de Luz Rey.' : 'How to navigate the mysteries of Luz Rey.'}
-                        </p>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4rem' }}>
-                        <section>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-                                <Sparkles className="gold-text" size={24} />
-                                <h3 className="uncial" style={{ fontSize: '1.8rem', color: 'var(--gold-light)' }}>{t.usage}</h3>
-                            </div>
-                            <div className="glass" style={{ padding: '2rem', background: 'rgba(197, 160, 89, 0.05)', borderRadius: '20px' }}>
-                                <p style={{ color: 'var(--text-primary)', lineHeight: '1.8', fontSize: '1.1rem' }}>
-                                    {t.text1}
-                                </p>
-                                <p style={{ color: 'var(--text-primary)', lineHeight: '1.8', fontSize: '1.1rem', marginTop: '1rem' }}>
-                                    {t.text2}
-                                </p>
-                            </div>
-                        </section>
-
-                        <section>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-                                <Eye className="gold-text" size={24} />
-                                <h3 className="uncial" style={{ fontSize: '1.8rem', color: 'var(--gold-light)' }}>{t.lenses.title}</h3>
-                            </div>
-                            <p style={{ color: 'var(--text-primary)', lineHeight: '1.8', marginBottom: '2rem', fontSize: '1.1rem' }}>
-                                {t.lenses.intro}
-                            </p>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem' }}>
-                                <div className="glass" style={{ padding: '1.5rem', borderColor: '#8b5cf6', background: 'rgba(139, 92, 246, 0.03)' }}>
-                                    <h4 style={{ color: '#8b5cf6', marginBottom: '0.8rem', fontSize: '1.2rem' }} className="cinzel">{t.lenses.past.title}</h4>
-                                    <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>{t.lenses.past.desc}</p>
-                                </div>
-                                <div className="glass" style={{ padding: '1.5rem', borderColor: 'var(--gold)', background: 'rgba(197, 160, 89, 0.03)' }}>
-                                    <h4 style={{ color: 'var(--gold)', marginBottom: '0.8rem', fontSize: '1.2rem' }} className="cinzel">{t.lenses.present.title}</h4>
-                                    <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>{t.lenses.present.desc}</p>
-                                </div>
-                                <div className="glass" style={{ padding: '1.5rem', borderColor: '#10b981', background: 'rgba(16, 185, 129, 0.03)' }}>
-                                    <h4 style={{ color: '#10b981', marginBottom: '0.8rem', fontSize: '1.2rem' }} className="cinzel">{t.lenses.future.title}</h4>
-                                    <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>{t.lenses.future.desc}</p>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-                                <Sparkles className="gold-text" size={24} />
-                                <h3 className="uncial" style={{ fontSize: '1.8rem', color: 'var(--gold-light)' }}>{t.paths.title}</h3>
-                            </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
-                                <div className="glass" style={{ display: 'flex', gap: '1.5rem', padding: '1.5rem' }}>
-                                    <div style={{ color: 'var(--gold)' }}><Leaf size={32} /></div>
-                                    <div>
-                                        <h4 className="cinzel" style={{ color: 'var(--gold)', fontSize: '1.1rem', marginBottom: '0.5rem' }}>{t.paths.nature.title}</h4>
-                                        <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>{t.paths.nature.desc}</p>
-                                    </div>
-                                </div>
-                                <div className="glass" style={{ display: 'flex', gap: '1.5rem', padding: '1.5rem' }}>
-                                    <div style={{ color: 'var(--gold)' }}><Skull size={32} /></div>
-                                    <div>
-                                        <h4 className="cinzel" style={{ color: 'var(--gold)', fontSize: '1.1rem', marginBottom: '0.5rem' }}>{t.paths.monsters.title}</h4>
-                                        <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>{t.paths.monsters.desc}</p>
-                                    </div>
-                                </div>
-                                <div className="glass" style={{ display: 'flex', gap: '1.5rem', padding: '1.5rem' }}>
-                                    <div style={{ color: 'var(--gold)' }}><Hammer size={32} /></div>
-                                    <div>
-                                        <h4 className="cinzel" style={{ color: 'var(--gold)', fontSize: '1.1rem', marginBottom: '0.5rem' }}>{t.paths.trades.title}</h4>
-                                        <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>{t.paths.trades.desc}</p>
-                                    </div>
-                                </div>
-                                <div className="glass" style={{ display: 'flex', gap: '1.5rem', padding: '1.5rem' }}>
-                                    <div style={{ color: 'var(--gold)' }}><Heart size={32} /></div>
-                                    <div>
-                                        <h4 className="cinzel" style={{ color: 'var(--gold)', fontSize: '1.1rem', marginBottom: '0.5rem' }}>{t.paths.emotions.title}</h4>
-                                        <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: '1.6' }}>{t.paths.emotions.desc}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-                                <Clock className="gold-text" size={24} />
-                                <h3 className="uncial" style={{ fontSize: '1.8rem', color: 'var(--gold-light)' }}>{t.action.title}</h3>
-                            </div>
-                            <div className="glass" style={{ padding: '2rem', borderLeft: '4px solid var(--gold)' }}>
-                                <p style={{ color: 'var(--text-primary)', lineHeight: '1.8', fontSize: '1.1rem' }}>
-                                    {t.action.desc}
-                                </p>
-                            </div>
-                        </section>
-                    </div>
-
-                    <div style={{ marginTop: '5rem', textAlign: 'center' }}>
-                        <button
-                            className="oracle-button cinzel shimmer"
-                            onClick={() => navigate('/')}
-                            style={{ padding: '1.2rem 3rem', fontSize: '1.1rem' }}
-                        >
-                            {language === 'es' ? 'Comenzar Consulta' : 'Begin Consultation'}
-                        </button>
-                    </div>
-                </div>
-            </motion.div>
-        </main>
-    );
-};

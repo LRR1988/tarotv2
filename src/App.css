@@ -40,27 +40,22 @@
   }
 
   /* Navigation improvements */
-  nav {
+  #main-navigation nav {
     flex-direction: column !important;
     gap: 1rem !important;
     align-items: stretch !important;
   }
 
-  nav>div {
+  #main-navigation nav>div {
     justify-content: center !important;
   }
 
   /* Smaller title on mobile */
-  nav .cinzel.gold-text {
+  #main-navigation nav .cinzel.gold-text {
     font-size: 1.4rem !important;
   }
 
   /* Stack navigation buttons vertically */
-  .glass {
-    flex-direction: column !important;
-    padding: 0.3rem 0.5rem !important;
-  }
-
   /* Chat container adjustments */
   .chat-container {
     padding: 0 !important;

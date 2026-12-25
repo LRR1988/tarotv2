@@ -1,0 +1,8 @@
+# Use consistent checkouts on Windows and Linux when reproducing release files.
+* text=auto eol=lf
+*.webp binary
+*.pdf binary
+index.html text eol=crlf
+public/robots.txt text eol=crlf
+# Preserve the existing mix of line endings in the redirect template.
+public/.htaccess -text whitespace=cr-at-eol

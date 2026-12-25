@@ -12,7 +12,7 @@ export const UserGuide = ({ onClose, language }: UserGuideProps) => {
     const t = translations[language].userGuide;
     return (
         <motion.div
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             style={{
@@ -28,7 +28,7 @@ export const UserGuide = ({ onClose, language }: UserGuideProps) => {
             }}
         >
             <motion.div
-                initial={{ scale: 0.9, y: 20 }}
+                initial={false}
                 animate={{ scale: 1, y: 0 }}
                 className="glass"
                 style={{

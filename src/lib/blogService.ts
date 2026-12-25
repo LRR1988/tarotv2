@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient';
+import snapshot from '../data/blogSnapshot.json';
 
 export interface BlogPost {
     id: string;
@@ -9,33 +9,20 @@ export interface BlogPost {
     image_url: string;
     tags: string[];
     published_at: string;
+    reviewed_at?: string;
     card_id?: string;
     deck_id?: string;
 }
 
-export async function fetchBlogPosts() {
-    const { data, error } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .order('published_at', { ascending: false });
+const publishedPosts: BlogPost[] = snapshot.posts.map(post => ({
+  ...post,
+  tags: Array.isArray(post.tags) ? post.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+})).sort((a, b) => b.published_at.localeCompare(a.published_at)) as BlogPost[];
 
-    if (error) {
-        console.error('Error fetching blog posts:', error);
-        return [];
-    }
-    return data as BlogPost[];
+export function getPublishedPosts(): BlogPost[] {
+  return publishedPosts;
 }
 
-export async function fetchBlogPostBySlug(slug: string) {
-    const { data, error } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .eq('slug', slug)
-        .single();
-
-    if (error) {
-        console.error('Error fetching blog post:', error);
-        return null;
-    }
-    return data as BlogPost;
+export function getBlogPostBySlug(slug: string): BlogPost | null {
+  return publishedPosts.find(post => post.slug === slug) ?? null;
 }

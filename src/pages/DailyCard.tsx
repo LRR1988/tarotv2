@@ -1,126 +1,36 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Sparkles, RefreshCw } from 'lucide-react'
-import { OracleCard } from '../components/OracleCard'
-import { type OracleDeck } from '../data/oracles'
-import { type Language } from '../data/translations'
-import { useDailyDraw } from '../hooks/useDailyDraw'
-import { WaitPopup } from '../components/WaitPopup'
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Sparkles, ArrowRight } from 'lucide-react';
+import { OracleCard } from '../components/OracleCard';
+import type { OracleDeck } from '../data/oracles';
+import type { Language } from '../data/translations';
+import { useDailyDraw } from '../hooks/useDailyDraw';
 
-interface DailyCardPageProps {
-    language: Language;
-    decks: OracleDeck[];
-}
-
-export function DailyCardPage({ language, decks }: DailyCardPageProps) {
-    const oracleDecks = decks.filter(d => ['nature', 'monsters', 'trades', 'emotions'].includes(d.id));
-    const { currentCard, currentLens, timeLeft, drawCard, isInitializing } = useDailyDraw(oracleDecks);
-    const [isRolling, setIsRolling] = useState(false);
-    const [showWaitPopup, setShowWaitPopup] = useState(false);
-    const [hasDrawnInSession, setHasDrawnInSession] = useState(false);
-    const [userWantsToSeeCard, setUserWantsToSeeCard] = useState(false);
-
-    useEffect(() => {
-        if (isInitializing) return;
-
-        // If no card is drawn yet, start the roll animation
-        if (!currentCard && oracleDecks.length > 0 && !hasDrawnInSession) {
-            setIsRolling(true);
-            const timer = setTimeout(() => {
-                const randomDeck = oracleDecks[Math.floor(Math.random() * oracleDecks.length)];
-                drawCard(randomDeck.id);
-                setIsRolling(false);
-                setHasDrawnInSession(true);
-            }, 1500);
-            return () => clearTimeout(timer);
-        }
-
-        // If a card was already drawn today (found in localStorage)
-        // and we haven't shown the popup yet in this page load
-        if (currentCard && !hasDrawnInSession && !userWantsToSeeCard && !showWaitPopup) {
-            setShowWaitPopup(true);
-        }
-    }, [isInitializing, currentCard, oracleDecks.length, hasDrawnInSession, userWantsToSeeCard, showWaitPopup]);
-
-    // Force cleanup when unmounting
-    useEffect(() => {
-        return () => {
-            setShowWaitPopup(false);
-            setIsRolling(false);
-        };
-    }, []);
-
-    return (
-        <main style={{ flex: 1, padding: '2rem 0' }}>
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                style={{ textAlign: 'center', marginBottom: '3rem' }}
-            >
-                <h1 className="cinzel gold-text shimmer" style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>
-                    {language === 'es' ? 'Carta del Día' : 'Card of the Day'}
-                </h1>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '1.2rem', fontStyle: 'italic' }}>
-                    {language === 'es'
-                        ? 'Una chispa de sabiduría para iluminar tu jornada.'
-                        : 'A spark of wisdom to illuminate your day.'}
-                </p>
-            </motion.div>
-
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '3rem' }}>
-                <button
-                    onClick={() => setShowWaitPopup(true)}
-                    className="oracle-button cinzel shimmer"
-                    style={{
-                        padding: '0.8rem 1.5rem',
-                        fontSize: '1rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.6rem'
-                    }}
-                >
-                    <RefreshCw size={20} />
-                    {language === 'es' ? 'El Oráculo Reposa' : 'The Oracle Rests'}
-                </button>
-            </div>
-
-            <AnimatePresence mode="wait">
-                {isRolling ? (
-                    <motion.div
-                        key="rolling"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        style={{ textAlign: 'center', padding: '4rem' }}
-                    >
-                        <Sparkles size={60} className="gold-text spin-slow" />
-                        <h2 className="serif gold-text" style={{ marginTop: '2rem' }}>
-                            {language === 'es' ? 'Consultando al Oráculo...' : 'Consulting the Oracle...'}
-                        </h2>
-                    </motion.div>
-                ) : currentCard && (hasDrawnInSession || userWantsToSeeCard) ? (
-                    <motion.div
-                        key={currentCard.id}
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 1 }}
-                    >
-                        <OracleCard card={currentCard} lens={currentLens || 'present'} language={language} simplified={true} />
-                    </motion.div>
-                ) : null}
-            </AnimatePresence>
-
-            <AnimatePresence>
-                {showWaitPopup && (
-                    <WaitPopup
-                        language={language}
-                        timeLeft={timeLeft}
-                        onClose={() => setShowWaitPopup(false)}
-                        onGoToChat={() => { }}
-                        onSeeCard={currentCard ? () => setUserWantsToSeeCard(true) : undefined}
-                    />
-                )}
-            </AnimatePresence>
-        </main>
-    );
+export function DailyCardPage({ language, decks }: { language: Language; decks: OracleDeck[] }) {
+  const oracleDecks = useMemo(() => decks.filter(deck => ['nature', 'monsters', 'trades', 'emotions'].includes(deck.id) && deck.cards.length), [decks]);
+  const { currentCard, currentLens, drawCard } = useDailyDraw(oracleDecks);
+  const [error, setError] = useState(false);
+  const draw = () => {
+    const deck = oracleDecks[Math.floor(Math.random() * oracleDecks.length)];
+    setError(!deck || !drawCard(deck.id));
+  };
+  return <main className="reading-page">
+    <header className="page-intro">
+      <p className="eyebrow">{language === 'es' ? 'UN MOMENTO PARA TI' : 'A MOMENT FOR YOURSELF'}</p>
+      <h1 className="serif">{language === 'es' ? 'Tu carta de hoy' : 'Your card today'}</h1>
+      <p>{language === 'es' ? 'Respira, piensa en lo que estás viviendo y deja que un símbolo te ofrezca otra perspectiva.' : 'Breathe, reflect on your day, and let a symbol offer another perspective.'}</p>
+    </header>
+    {currentCard ? <>
+      <p className="reading-note">{language === 'es' ? 'Esta es tu carta de hoy. Se conserva en este navegador hasta medianoche.' : 'This is your card for today. It stays in this browser until midnight.'}</p>
+      <OracleCard card={currentCard} lens={currentLens ?? 'present'} language={language} simplified />
+      <div className="journal-invitation"><p>{language === 'es' ? '¿Qué te ha sugerido esta carta?' : 'What did this card bring to mind?'}</p><Link className="secondary-action" to="/history">{language === 'es' ? 'Escribir en mi diario' : 'Write in my journal'}<ArrowRight size={18} /></Link><Link className="text-link" to="/journey">{language === 'es' ? 'Seguir con un recorrido guiado' : 'Continue with a guided journey'}<ArrowRight size={16} /></Link></div>
+    </> : <section className="daily-invitation">
+      <div className="card-emblem" aria-hidden="true"><Sparkles size={64} strokeWidth={1} /></div>
+      <h2 className="serif">{language === 'es' ? 'Haz una pausa. Abre una posibilidad.' : 'Take a pause. Open a possibility.'}</h2>
+      <p>{language === 'es' ? 'Recibirás una carta de nuestros cuatro oráculos y una propuesta de reflexión. La consulta es gratuita y no requiere registro.' : 'Receive a card from our four oracles and a reflection prompt. It is free and no account is needed.'}</p>
+      <button className="primary-action" onClick={draw} disabled={!oracleDecks.length}>{language === 'es' ? 'Descubrir mi carta' : 'Discover my card'} <ArrowRight size={18} /></button>
+      {error && <p role="alert">{language === 'es' ? 'No se pudo sacar una carta. Prueba a recargar la página.' : 'Unable to draw a card. Please reload the page.'}</p>}
+    </section>}
+    <p className="reading-note">{language === 'es' ? 'Puedes seguir explorando los significados, aunque ya hayas hecho tu consulta.' : 'You can keep exploring the meanings after your daily draw.'} <Link to="/archive">{language === 'es' ? 'Explorar las cartas' : 'Explore the cards'}</Link></p>
+  </main>;
 }

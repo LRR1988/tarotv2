@@ -2,10 +2,10 @@
  * Enhanced moon phase calculation with mystical calls to decks
  */
 export const getMoonPhase = (date: Date = new Date()) => {
-    const lp = 2551443;
+    const lp = 29.530588853 * 24 * 60 * 60 * 1000;
     const now = date.getTime();
-    const newMoon = new Date(1970, 0, 7, 20, 35, 0).getTime();
-    const phase = ((now - newMoon) % lp) / lp;
+    const newMoon = Date.UTC(2000, 0, 6, 18, 14);
+    const phase = (((now - newMoon) % lp) + lp) % lp / lp;
 
     // Seeded random for daily deck recommendation based on date
     const dateStr = date.toISOString().split('T')[0];

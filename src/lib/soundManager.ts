@@ -31,7 +31,7 @@ class SoundManager {
 
     private init() {
         if (!this.ctx) {
-            this.ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+            this.ctx = new (window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext!)();
             this.masterGain = this.ctx.createGain();
             this.masterGain.gain.value = 0;
             this.masterGain.connect(this.ctx.destination);
@@ -40,6 +40,7 @@ class SoundManager {
 
     play(landscape: Landscape) {
         this.init();
+        if (this.ctx?.state === 'suspended') void this.ctx.resume();
         if (this.currentLandscape === landscape && this.activeSource) return;
 
         this.stop();
@@ -63,12 +64,14 @@ class SoundManager {
     }
 
     stop() {
+        const source = this.activeSource;
+        this.activeSource = null;
+        this.currentLandscape = null;
         if (this.masterGain && this.ctx) {
             this.masterGain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 1);
             setTimeout(() => {
-                this.activeSource?.stop();
-                this.activeSource = null;
-                this.currentLandscape = null;
+                source?.stop();
+                source?.disconnect();
             }, 1000);
         }
     }

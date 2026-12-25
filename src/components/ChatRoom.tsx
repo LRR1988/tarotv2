@@ -4,6 +4,7 @@ import { Send, User, MessageCircle, Info, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { translations, type Language } from '../data/translations';
 import { useRef } from 'react';
+import { readStorage, writeStorage } from '../lib/storage';
 
 interface Message {
     id: string;
@@ -24,10 +25,10 @@ interface ChatRoomProps {
 export const ChatRoom = ({ deckId, deckName, language, title, subtitle }: ChatRoomProps) => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState('');
-    const [userName, setUserName] = useState(() => localStorage.getItem('oracle_user_name') || '');
-    const [isSettingName, setIsSettingName] = useState(!localStorage.getItem('oracle_user_name'));
+    const [userName, setUserName] = useState(() => readStorage('oracle_user_name') || '');
+    const [isSettingName, setIsSettingName] = useState(() => !readStorage('oracle_user_name'));
     const [timeLeftToMidnight, setTimeLeftToMidnight] = useState('');
-    const messagesEndRef = useRef<HTMLDivElement>(null);
+    const messagesRef = useRef<HTMLDivElement>(null);
 
     const t = translations[language].chat;
 
@@ -79,11 +80,11 @@ export const ChatRoom = ({ deckId, deckName, language, title, subtitle }: ChatRo
 
     useEffect(() => {
         // Scroll solo si hay mensajes nuevos, pero usando scrollTop para evitar mover la ventana principal
-        const chatContainer = document.querySelector('.chat-messages');
+        const chatContainer = messagesRef.current;
         if (chatContainer) {
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
-    }, [messages]);
+    }, [messages, isSettingName]);
 
     useEffect(() => {
         let lastDay = new Date().getDate();
@@ -112,15 +113,6 @@ export const ChatRoom = ({ deckId, deckName, language, title, subtitle }: ChatRo
         return () => clearInterval(interval);
     }, []);
 
-    // Auto-scroll to bottom when messages change (only within chat container)
-    useEffect(() => {
-        const chatContainer = document.querySelector('.chat-messages');
-        if (chatContainer && messagesEndRef.current) {
-            // Scroll only the chat container, not the whole page
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-        }
-    }, [messages]);
-
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!newMessage.trim() || !userName) return;
@@ -145,7 +137,7 @@ export const ChatRoom = ({ deckId, deckName, language, title, subtitle }: ChatRo
         }
 
         // 3. Rate limiting (3 seconds between messages)
-        const lastMessageTime = localStorage.getItem('last_message_time');
+        const lastMessageTime = readStorage('last_message_time');
         const now = Date.now();
         if (lastMessageTime) {
             const timeSinceLastMessage = now - parseInt(lastMessageTime);
@@ -202,14 +194,14 @@ export const ChatRoom = ({ deckId, deckName, language, title, subtitle }: ChatRo
                 : 'Error sending message. Please try again.');
         } else {
             setNewMessage('');
-            localStorage.setItem('last_message_time', now.toString());
+            writeStorage('last_message_time', now.toString());
         }
     };
 
     const handleSetName = (e: React.FormEvent) => {
         e.preventDefault();
         if (userName.trim()) {
-            localStorage.setItem('oracle_user_name', userName.trim());
+            writeStorage('oracle_user_name', userName.trim());
             setIsSettingName(false);
         }
     };
@@ -233,7 +225,7 @@ export const ChatRoom = ({ deckId, deckName, language, title, subtitle }: ChatRo
                     {isSettingName ? (
                         <motion.form
                             key="name-form"
-                            initial={{ opacity: 0, scale: 0.95 }}
+                            initial={false}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0 }}
                             onSubmit={handleSetName}
@@ -281,7 +273,7 @@ export const ChatRoom = ({ deckId, deckName, language, title, subtitle }: ChatRo
                                     placeholder={t.placeholder_name}
                                     value={userName}
                                     onChange={(e) => setUserName(e.target.value)}
-                                    autoFocus
+                                    aria-label={language === 'es' ? 'Tu alias para el chat público' : 'Your nickname for the public chat'}
                                     style={{
                                         paddingLeft: '1.5rem',
                                         fontSize: '1rem',
@@ -310,10 +302,10 @@ export const ChatRoom = ({ deckId, deckName, language, title, subtitle }: ChatRo
                     ) : (
                         <motion.div
                             key="chat-box"
-                            initial={{ opacity: 0 }}
+                            initial={false}
                             animate={{ opacity: 1 }}
                         >
-                            <div className="chat-messages">
+                            <div className="chat-messages" ref={messagesRef}>
                                 {messages.length === 0 ? (
                                     <div style={{ textAlign: 'center', padding: '3rem', opacity: 0.4 }}>
                                         <p className="serif italic">{t.empty_state}</p>
@@ -329,7 +321,6 @@ export const ChatRoom = ({ deckId, deckName, language, title, subtitle }: ChatRo
                                         </div>
                                     ))
                                 )}
-                                <div ref={messagesEndRef} />
                             </div>
 
                             <form onSubmit={handleSendMessage} className="chat-input-area" style={{ marginTop: '1rem' }}>
