@@ -12,6 +12,37 @@ dist
 dist-ssr
 *.local
 
+# Private configuration, backups and generated operational files
+.env
+.env.*
+!.env.example
+.backups/
+.private/
+work/
+*.pem
+*.p12
+*.pfx
+*.key
+*.ppk
+*.kdbx
+*.ssh
+.ssh/
+id_rsa
+id_ed25519
+hostinger_ed25519*
+**/oracle-config.php
+**/openrouter-key.txt
+**/credentials.json
+**/service-account*.json
+*.bak
+*.tar.gz
+*.zip
+coverage/
+drafts/
+artifacts/
+output/
+__pycache__/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

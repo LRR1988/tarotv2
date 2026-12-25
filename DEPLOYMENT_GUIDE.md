@@ -1,176 +1,69 @@
-# Guía de Despliegue en Hostinger - Oráculo de Luz Rey
+# Publicación en Hostinger / Apache
 
-## 📋 Requisitos Previos
+Esta versión produce un sitio estático con un endpoint PHP opcional. No necesita un servidor Node en producción.
 
-1. Cuenta de Hostinger activa
-2. Proyecto de Supabase configurado
-3. Node.js instalado localmente (para build)
+La medición se documenta en [MEDICION.md](MEDICION.md). La etiqueta solo se carga tras aceptar. Conservar el archivo de verificación de Google en la raíz pública.
 
----
+## Preparar
 
-## 🚀 Paso 1: Construir el Proyecto para Producción
+1. Revisar las capturas de escritorio y móvil y comprobar que el correo de contacto recibe mensajes.
+2. Mantener las credenciales fuera del sitio público y de Git. Consultar [OPENROUTER.md](OPENROUTER.md) para la configuración del servidor.
+3. Ejecutar `npm run lint`, `npm test`, `npm run build` y `npm run verify:build`. El test PHP se omite si no hay PHP+cURL; debe ejecutarse al menos en un entorno con ellos.
+4. Guardar una copia del alojamiento actual fuera del directorio público antes del despliegue. La copia local conserva la versión del proyecto, pero no demuestra que incluya todos los archivos/configuración actuales del hosting.
 
-Abre tu terminal en la carpeta del proyecto y ejecuta:
+## Archivos a subir
 
-```bash
-npm run build
+Subir el contenido completo de `dist/` a la raíz pública del dominio, incluyendo `.htaccess`, los directorios de cada página, `assets/`, `api/`, `downloads/`, `404.html`, `robots.txt`, `ads.txt` y `sitemap.xml`. No subir el proyecto raíz, `.env`, `.backups`, `.git` o `.private`. Reemplazar el antiguo catch-all de React Router por el archivo generado: una URL inventada debe devolver HTTP 404.
+
+Los scripts SSH leen `HOSTINGER_HOST`, `HOSTINGER_USER` y `HOSTINGER_PORT` del entorno del proceso. Definir los tres según el alojamiento. Guardar la clave privada y el archivo de hosts conocidos en `.private/publication/`. Con `scripts/hostinger.py`, `preflight` comprueba la ruta, `backup` descarga una copia y `deploy` publica un paquete validado.
+
+Los scripts de operaciones requieren Python 3.11 o posterior, Paramiko y Certifi. La validación HTTPS usa el almacén de Mozilla de Certifi y permanece activada. El empaquetador usa únicamente la biblioteca estándar de Python.
+
+Después de los controles de calidad, `python scripts/package-release.py` empaqueta `dist/` y genera sumas por archivo. `python scripts/hostinger.py deploy` exige una copia reciente, compara la portada actual con la copia, sube a una carpeta privada, verifica todas las sumas y cambia la raíz pública. Conserva el directorio anterior fuera de la web. Si la comprobación HTTP inmediata falla, restaura ese directorio. El informe queda en `.private/publication/deployment.json`.
+
+Estructura de referencia:
+
+```text
+dominio/
+  .private/
+    oracle-config.php
+  public_html/
+    .htaccess
+    index.html
+    archive/.../index.html
+    spread/.../index.html
+    api/interpret.php
+    api/cards.json
+    assets/...
 ```
 
-Esto creará una carpeta `dist/` con todos los archivos optimizados para producción.
+La ruta privada debe quedar justo al lado de la raíz pública. El proceso PHP necesita permisos de lectura del fichero de configuración y escritura en esa carpeta para el contador diario. No hacerla accesible mediante enlaces o alias del servidor.
 
----
+## Interpretación con IA
 
-## 🔧 Paso 2: Configurar Variables de Entorno en Hostinger
+Activar PHP 8.1+ y cURL. Copiar `server/oracle-config.example.php` a la carpeta privada, añadir una clave nueva y mantener solo los dominios reales en `origins`. La configuración probada prioriza `nex-agi/nex-n2.5-mini:free`, con `nex-agi/nex-n2.5-pro:free` y `openrouter/free` como alternativas. Mantiene un máximo de 30 solicitudes globales y 3 por dirección y día UTC. Los intentos fallidos también consumen ese límite. La API solo acepta el selector gratuito o variantes con sufijo `:free`, también en las alternativas; exige precio cero para entrada y salida y envía `data_collection: deny`. Dispone de 1.800 tokens para razonamiento y respuesta juntos, con esfuerzo bajo, porque se comprobó que 600 podía producir una respuesta vacía. La disponibilidad del proveedor gratuito no está garantizada; la interfaz conserva la lectura original cuando la ampliación falla.
 
-Antes de subir, asegúrate de tener tus credenciales de Supabase:
+Nunca introducir la clave en una variable que comience por `VITE_`. Comprobar una consulta real después de configurar el servidor. Las pruebas locales de la API comprueban validación, límites y fallos sin enviar preguntas a un proveedor.
 
-1. Ve a tu proyecto en Supabase
-2. Copia:
-   - **VITE_SUPABASE_URL**: `Settings > API > Project URL`
-   - **VITE_SUPABASE_ANON_KEY**: `Settings > API > anon/public key`
+## Comprobación del despliegue
 
----
+- Abrir portada, carta diaria, una carta de biblioteca, tarot, blog, contacto y privacidad en móvil y escritorio.
+- Entrar directamente en una ruta interna y recargar. Probar también una carta con «ñ» en el identificador.
+- Comprobar las redirecciones 301 de rutas antiguas y un 404 real para una ruta inventada.
+- Abrir `/sitemap.xml`, `/robots.txt` y `/ads.txt`; revisar que los archivos privados no sean accesibles.
+- Comprobar lectura/restauración del día y que el horóscopo no muestre textos antiguos como si fueran de hoy.
+- Abrir `/journey` y `/notebook`, descargar el PDF de ocho páginas, guardar una favorita y exportar/restaurar una copia de prueba del diario. Antes de probar en un navegador personal, descargar su copia; las pruebas automáticas utilizan perfiles aislados.
+- Probar la descarga de los dos formatos de imagen y el menú nativo de compartir en un teléfono real con HTTPS. La simulación de Playwright verifica los archivos y el contenido enviado a la API del navegador, no la recepción por WhatsApp o Instagram.
+- Verificar la programación y secretos de los workflows en GitHub, y las políticas RLS del chat/horóscopo en Supabase. No se modificaron las políticas remotas en esta revisión.
 
-## 📤 Paso 3: Subir Archivos a Hostinger
+## AdSense y búsqueda
 
-### Opción A: Via File Manager (Recomendado para principiantes)
+Se incluye la etiqueta de verificación `google-adsense-account` de la cuenta `ca-pub-3842841602502033`. Tras publicar, seleccionar **Etiqueta meta** en la pantalla de verificación de AdSense y comprobarla. La etiqueta no carga anuncios. Se prepara también `ads.txt` con el mismo editor, siguiendo las [instrucciones oficiales de conexión](https://support.google.com/adsense/answer/7584263?hl=es) y la [guía de ads.txt](https://support.google.com/adsense/answer/12171612?hl=es). No solicitar la revisión basándose solo en el número de páginas: revisar primero contenido, funcionamiento y datos del titular.
 
-1. Inicia sesión en **hPanel de Hostinger**
-2. Ve a **Archivos > Administrador de archivos**
-3. Navega a `public_html/` (o la carpeta de tu dominio)
-4. **Elimina** todos los archivos existentes (index.html, etc.)
-5. Sube **TODO el contenido** de la carpeta `dist/`:
-   - Selecciona todos los archivos dentro de `dist/`
-   - Arrastra y suelta en el File Manager
-   - Espera a que termine la carga
+El script de anuncios permanece desactivado. Antes de activarlo, configurar la gestión de consentimiento exigida para los visitantes a los que se muestren anuncios y actualizar la información de privacidad. La aceptación y los ingresos dependen de Google y del tráfico, no del build.
 
-### Opción B: Via FTP (Más rápido)
+Enviar `https://oraculoluzrey.com/sitemap.xml` en Search Console después de publicar y revisar la indexación de una muestra de cartas y artículos.
 
-1. Descarga **FileZilla** (cliente FTP gratuito)
-2. Conéctate con las credenciales FTP de Hostinger:
-   - Host: `ftp.tudominio.com`
-   - Usuario: (proporcionado por Hostinger)
-   - Contraseña: (proporcionado por Hostinger)
-   - Puerto: 21
-3. Navega a `public_html/`
-4. Sube todo el contenido de `dist/`
+## Restaurar
 
----
-
-## 🗄️ Paso 4: Configurar Supabase (Base de Datos)
-
-### 4.1 Ejecutar Migraciones
-
-En el **SQL Editor** de Supabase, ejecuta estos archivos en orden:
-
-1. **supabase_schema.sql** (estructura de tablas)
-2. **chat_setup.sql** (configuración del chat)
-3. **chat_security_policies.sql** (políticas anti-spam)
-
-### 4.2 Insertar Datos de Cartas
-
-Ejecuta los archivos de ingesta de datos:
-
-1. **nature_rio_ingest.sql**
-2. **nature_batch_2_ingest.sql**
-3. **nature_batch_3_ingest.sql**
-4. **nature_batch_4_ingest.sql**
-5. **nature_final_ingest.sql**
-6. **monsters_ingest.sql**
-7. **trades_ingest.sql**
-8. **emotions_ingest.sql**
-
----
-
-## 🔐 Paso 5: Configurar .htaccess (SPA Routing)
-
-Crea un archivo `.htaccess` en `public_html/` con este contenido:
-
-```apache
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteBase /
-  RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
-</IfModule>
-
-# Habilitar compresión GZIP
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript
-</IfModule>
-
-# Cache de archivos estáticos
-<IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType image/jpg "access plus 1 year"
-  ExpiresByType image/jpeg "access plus 1 year"
-  ExpiresByType image/gif "access plus 1 year"
-  ExpiresByType image/png "access plus 1 year"
-  ExpiresByType image/webp "access plus 1 year"
-  ExpiresByType text/css "access plus 1 month"
-  ExpiresByType application/javascript "access plus 1 month"
-  ExpiresByType application/woff2 "access plus 1 year"
-</IfModule>
-```
-
----
-
-## ✅ Paso 6: Verificación Post-Despliegue
-
-1. **Visita tu dominio**: `https://tudominio.com`
-2. **Prueba estas funciones**:
-   - ✅ Seleccionar un mazo
-   - ✅ Revelar una carta
-   - ✅ Cambiar idioma (ES/EN)
-   - ✅ Abrir chat y enviar mensaje
-   - ✅ Probar el límite de 24 horas
-   - ✅ Activar/desactivar sonido ambiental
-
-3. **Verifica en móvil**:
-   - Abre desde tu teléfono
-   - Comprueba que se vea correctamente
-
----
-
-## 🔄 Actualizaciones Futuras
-
-Cuando hagas cambios:
-
-1. Ejecuta `npm run build` localmente
-2. Sube **solo** los archivos modificados de `dist/`
-3. Si cambias la base de datos, ejecuta las nuevas migraciones en Supabase
-
----
-
-## 🆘 Solución de Problemas
-
-### Problema: "Página en blanco"
-- **Solución**: Verifica que `.htaccess` esté presente
-- Revisa la consola del navegador (F12) para errores
-
-### Problema: "No se conecta a Supabase"
-- **Solución**: Verifica que las variables de entorno estén en `src/lib/supabaseClient.ts`
-- Comprueba que las credenciales sean correctas
-
-### Problema: "Chat no funciona"
-- **Solución**: Ejecuta `chat_security_policies.sql` en Supabase
-- Verifica que la tabla `messages` exista
-
-### Problema: "Imágenes no cargan"
-- **Solución**: Verifica que las URLs de Supabase Storage sean públicas
-- Comprueba los permisos de las carpetas en Storage
-
----
-
-## 📞 Contacto
-
-Si tienes problemas, revisa:
-- Logs de Hostinger (hPanel > Archivos > Logs de errores)
-- Consola del navegador (F12 > Console)
-- Logs de Supabase (Dashboard > Logs)
-
----
-
-¡Tu Oráculo está listo para brillar en internet! ✨🔮
+Restaurar la copia del alojamiento correspondiente al despliegue anterior. Extraer las copias de código en una carpeta nueva y verificar su manifiesto antes de recuperar archivos.

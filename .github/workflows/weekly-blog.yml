@@ -1,30 +1,26 @@
-name: Weekly Blog Generator
+name: Blog draft for editorial review
 
 on:
-  schedule:
-    - cron: '0 9 * * 1' # Every Monday at 9:00 UTC
-  workflow_dispatch: # Manual trigger
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  generate:
+  draft:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          
-      - name: Install dependencies
-        run: npm install
-        
-      - name: Run generation script
+      - run: npm ci
+      - name: Generate draft only
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_OPENROUTER_API_KEY: ${{ secrets.VITE_OPENROUTER_API_KEY }}
-        run: npx -y tsx scripts/generate_weekly_post.ts
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.VITE_OPENROUTER_API_KEY }}
+        run: node --experimental-strip-types scripts/generate_weekly_post.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editorial-draft
+          path: drafts/
+          retention-days: 30

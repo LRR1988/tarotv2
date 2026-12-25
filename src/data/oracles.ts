@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabaseClient';
+import snapshot from './deckSnapshot.json';
 
 export interface OracleCard {
   id: string;
@@ -15,15 +15,8 @@ export interface OracleCard {
   question_present: string;
   question_future: string;
 
-  challenge_past: string;
   challenge_present: string;
-  challenge_future: string;
-
-  ritual_past: string;
-  ritual_present: string;
-  ritual_future: string;
-
-  invitation: string;
+  focus?: string;
   daily_description?: string;
   deck_id?: string;
 
@@ -43,40 +36,21 @@ export interface OracleDeck {
   cards: OracleCard[];
 }
 
+// Published content ships with the site, so cards remain available without a live database request.
 export const fetchOracleDecks = async (): Promise<OracleDeck[]> => {
-  try {
-    const { data: decksData, error: decksError } = await supabase
-      .from('decks')
-      .select('*');
-
-    if (decksError) throw decksError;
-
-    // Mazos que queremos mostrar ahora mismo
-    const activeDeckIds = ['nature', 'monsters', 'trades', 'emotions'];
-
-    const { data: cardsData, error: cardsError } = await supabase
-      .from('cards')
-      .select('*');
-
-    if (cardsError) throw cardsError;
-
-    return (decksData || [])
-      .filter(deck => {
-        // Si la columna is_active existe, la respetamos. 
-        // Si no existe (todavía), usamos nuestra lista manual por defecto.
-        if (deck.is_active !== undefined) return deck.is_active;
-        return activeDeckIds.includes(deck.id);
-      })
-      .map(deck => ({
-        ...deck,
-        isActive: deck.is_active ?? activeDeckIds.includes(deck.id),
-        name: deck.id === 'trades' ? 'Oficios Perdidos' : deck.name,
-        cards: (cardsData || []).filter(card => card.deck_id === deck.id)
-      }));
-  } catch (error) {
-    console.error('Error fetching oracle data from Supabase, falling back to static data:', error);
-    return ORACLE_DECKS.filter(d => d.isActive);
-  }
+  return snapshot.decks.filter(deck => deck.is_active).map(deck => ({
+    ...deck,
+    isActive: true,
+    name: deck.id === 'trades' ? 'Oficios Perdidos' : deck.name,
+    cards: snapshot.cards.filter(card => card.deck_id === deck.id).map(card => ({
+      ...card,
+      card_type: (card.card_type ?? undefined) as OracleCard['card_type'],
+      rank: (card.rank ?? undefined) as OracleCard['rank'],
+      suit: (card.suit ?? undefined) as OracleCard['suit'],
+      number: card.number ?? undefined,
+      daily_description: card.daily_description ?? undefined,
+    })),
+  })).filter(deck => deck.cards.length > 0);
 };
 
 export const ORACLE_DECKS: OracleDeck[] = [

@@ -1,6 +1,6 @@
 import os
 
-path = r'c:\Users\trans\OneDrive\Documentos\CODE\ANTIGRAVITY\TAROTv2\src\pages\Horoscope.tsx'
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'pages', 'Horoscope.tsx')
 with open(path, 'r', encoding='utf-8') as f:
     lines = f.readlines()
 

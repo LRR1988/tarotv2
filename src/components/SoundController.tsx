@@ -26,7 +26,7 @@ export const SoundController = () => {
 
     const initAudio = () => {
         if (!audioContextRef.current) {
-            audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+            audioContextRef.current = new (window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext!)();
         }
 
         const ctx = audioContextRef.current;
@@ -132,8 +132,9 @@ export const SoundController = () => {
     };
 
     useEffect(() => {
+        const oscillators = oscillatorsRef.current;
         return () => {
-            oscillatorsRef.current.forEach(osc => osc.stop());
+            oscillators.forEach(osc => osc.stop());
             noiseNodeRef.current?.stop();
             audioContextRef.current?.close();
         };

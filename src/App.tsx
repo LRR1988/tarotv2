@@ -1,77 +1,97 @@
-import { useState, useEffect } from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { useState, useEffect, lazy, Suspense, useMemo, type Dispatch, type SetStateAction, type ReactNode } from 'react'
+import { BrowserRouter as Router, Routes, Route, useLocation, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Heart } from 'lucide-react'
 
-import { fetchOracleDecks, type OracleDeck } from './data/oracles'
+import type { OracleDeck } from './data/oracles'
 import { translations, type Language } from './data/translations'
 import { ParticleBackground } from './components/ParticleBackground';
 import { Navbar } from './components/Navbar'
 import { ScrollToTop } from './components/ScrollToTop'
 
-// Pages
-import { HomePage } from './pages/Home'
-import { OraclePage } from './pages/Oracle'
-import { HoroscopePage } from './pages/Horoscope'
-import { DailyCardPage } from './pages/DailyCard'
-import { AboutPage } from './pages/About'
-import { MoonPhasePage } from './pages/MoonPhase'
-import { HistoryPage } from './pages/History'
-import { ArchivePage } from './pages/Archive'
-import { MeditationPage } from './pages/MeditationRoom'
-import { SpreadPage } from './pages/Spread'
-import { GuidePage } from './pages/Guide'
-import { HoroscopeGuidePage } from './pages/HoroscopeGuide'
-import { BlogPage } from './pages/Blog'
-import { BlogPostPage } from './pages/BlogPost'
+import { Seo } from './components/Seo'
+import { Measurement } from './components/Measurement'
+import { measure } from './lib/measurement'
+import { DailyBoundary } from './components/DailyBoundary'
+import { PublicPage, NotFoundPage } from './pages/PublicPage'
+import { CardDetailPage } from './pages/CardDetail'
 import './App.css'
+import './engagement.css'
+
+const HomePage = lazy(() => import('./pages/Home').then((m) => ({ default: m.HomePage })));
+const OraclePage = lazy(() => import('./pages/Oracle').then((m) => ({ default: m.OraclePage })));
+const HoroscopePage = lazy(() => import('./pages/Horoscope').then((m) => ({ default: m.HoroscopePage })));
+const DailyCardPage = lazy(() => import('./pages/DailyCard').then((m) => ({ default: m.DailyCardPage })));
+const AboutPage = lazy(() => import('./pages/About').then((m) => ({ default: m.AboutPage })));
+const MoonPhasePage = lazy(() => import('./pages/MoonPhase').then((m) => ({ default: m.MoonPhasePage })));
+const HistoryPage = lazy(() => import('./pages/History').then((m) => ({ default: m.HistoryPage })));
+const ArchivePage = lazy(() => import('./pages/Archive').then((m) => ({ default: m.ArchivePage })));
+const MeditationPage = lazy(() => import('./pages/MeditationRoom').then((m) => ({ default: m.MeditationPage })));
+const SpreadPage = lazy(() => import('./pages/Spread').then((m) => ({ default: m.SpreadPage })));
+const GuidePage = lazy(() => import('./pages/Guide').then((m) => ({ default: m.GuidePage })));
+const LearningGuidePage = lazy(() => import('./pages/LearningGuide').then((m) => ({ default: m.LearningGuidePage })));
+const HoroscopeGuidePage = lazy(() => import('./pages/HoroscopeGuide').then((m) => ({ default: m.HoroscopeGuidePage })));
+const BlogPage = lazy(() => import('./pages/Blog').then((m) => ({ default: m.BlogPage })));
+const BlogPostPage = lazy(() => import('./pages/BlogPost').then((m) => ({ default: m.BlogPostPage })));
+const JourneyPage = lazy(() => import('./pages/Journey').then((m) => ({ default: m.JourneyPage })));
+const NotebookPage = lazy(() => import('./pages/Notebook').then((m) => ({ default: m.NotebookPage })));
 
 function App() {
-  const [decks, setDecks] = useState<OracleDeck[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [language, setLanguage] = useState<Language>('es');
-
-  const t = translations[language];
-
-  useEffect(() => {
-    const loadDecks = async () => {
-      const data = await fetchOracleDecks();
-      setDecks(data);
-      setIsLoading(false);
-    };
-    loadDecks();
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="app-container mystical-gradient" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
-        <motion.div
-          animate={{ opacity: [0.4, 0.7, 0.4] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="gold-text serif"
-          style={{ fontSize: '1.5rem' }}
-        >
-          {t.app.loading}
-        </motion.div>
-      </div>
-    );
-  }
 
   return (
     <Router>
+      <AppShell language={language} setLanguage={setLanguage} />
+    </Router>
+  )
+}
+
+export function AppShell({ language, setLanguage, initialDecks = [] }: { language: Language; setLanguage: Dispatch<SetStateAction<Language>>; initialDecks?: OracleDeck[] }) {
+  const [decks, setDecks] = useState<OracleDeck[]>(initialDecks);
+  const [deckError, setDeckError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const location = useLocation();
+
+  const requiresDecks = useMemo(() => {
+    const pathname = location.pathname;
+    return (
+      pathname.startsWith('/oracle') ||
+      pathname.startsWith('/horoscope') ||
+      pathname.startsWith('/daily-card') ||
+      pathname.startsWith('/archive') ||
+      pathname.startsWith('/spread') || pathname.startsWith('/history') || pathname.startsWith('/journey')
+    );
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!requiresDecks || decks.length > 0) return;
+    let cancelled = false;
+    import('./data/oracles').then(mod => mod.fetchOracleDecks()).then(data => {
+      if (cancelled) return;
+      if (data.length) { setDecks(data); setDeckError(false); }
+      else setDeckError(true);
+    }).catch(() => { if (!cancelled) setDeckError(true); });
+    return () => { cancelled = true; };
+  }, [requiresDecks, decks.length, attempt]);
+
+  const decksReady = decks.length > 0;
+
+  return (
+    <>
       <div className="app-layout">
         <div className="mystical-background"></div>
         <ParticleBackground />
 
-        <Navbar
+        <Navbar key={location.pathname}
           language={language}
           setLanguage={setLanguage}
         />
 
         <div className="app-container">
           <ScrollToTop />
+          <Seo language={language} />
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <AppRoutes language={language} decks={decks} />
+            <AppRoutes language={language} decks={decks} decksReady={decksReady} deckError={deckError} retry={() => { setDeckError(false); setAttempt(value => value + 1); }} />
           </div>
 
           <footer style={{
@@ -98,6 +118,7 @@ function App() {
 
               <a
                 href="https://www.paypal.com/paypalme/luzreyoraculo"
+                onClick={() => measure('donation_click')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="glass"
@@ -129,6 +150,8 @@ function App() {
               </a>
             </div>
 
+            <nav className="footer-links" aria-label="Información del sitio"><Link to="/contact">Contacto</Link><Link to="/privacy">Privacidad</Link><Link to="/cookies">Cookies</Link><Link to="/editorial">Criterio editorial</Link></nav>
+            <Measurement language={language} />
             <p style={{ fontSize: '0.75rem', opacity: 0.5 }}>
               &copy; 2026 Oráculo de Luz Rey • Reflexión y Autoconocimiento
             </p>
@@ -136,28 +159,60 @@ function App() {
 
         </div>
       </div>
-    </Router>
+    </>
   )
 }
 
-function AppRoutes({ language, decks }: { language: Language, decks: OracleDeck[] }) {
+function RouteLoader({ text }: { text: string }) {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage language={language} />} />
-      <Route path="/oracle" element={<OraclePage language={language} decks={decks} />} />
-      <Route path="/horoscope" element={<HoroscopePage language={language} decks={decks} />} />
-      <Route path="/horoscope/guide" element={<HoroscopeGuidePage language={language} />} />
-      <Route path="/daily-card" element={<DailyCardPage language={language} decks={decks} />} />
-      <Route path="/about" element={<AboutPage language={language} />} />
-      <Route path="/moon" element={<MoonPhasePage language={language} />} />
-      <Route path="/history" element={<HistoryPage language={language} />} />
-      <Route path="/archive/:cardId?" element={<ArchivePage language={language} decks={decks} />} />
-      <Route path="/spread/*" element={<SpreadPage language={language} decks={decks} />} />
-      <Route path="/meditation" element={<MeditationPage language={language} />} />
-      <Route path="/guide" element={<GuidePage language={language} />} />
-      <Route path="/blog" element={<BlogPage language={language} />} />
-      <Route path="/blog/:slug" element={<BlogPostPage language={language} />} />
-    </Routes>
+    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '40vh' }}>
+      <motion.div
+        animate={{ opacity: [0.4, 0.7, 0.4] }}
+        transition={{ duration: 2, repeat: Infinity }}
+        className="gold-text serif"
+        style={{ fontSize: '1.2rem' }}
+      >
+        {text}
+      </motion.div>
+    </div>
+  );
+}
+
+function AppRoutes({ language, decks, decksReady, deckError, retry }: { language: Language, decks: OracleDeck[], decksReady: boolean, deckError: boolean, retry: () => void }) {
+  const deckLoader: ReactNode = deckError ? <div role="alert" className="reading-note"><p>No se pudieron cargar las cartas.</p><button onClick={retry}>Reintentar</button></div> : <RouteLoader text={translations[language].app.loading} />;
+  const showDeckLoader = !decksReady;
+
+  return (
+    <Suspense fallback={<RouteLoader text={translations[language].app.loading} />}>
+      <Routes>
+        <Route path="/" element={<HomePage language={language} />} />
+        <Route path="/oracle" element={showDeckLoader ? deckLoader : <OraclePage language={language} decks={decks} />} />
+        <Route path="/horoscope" element={showDeckLoader ? deckLoader : <DailyBoundary><HoroscopePage language={language} decks={decks} /></DailyBoundary>} />
+        <Route path="/horoscope/guide" element={<HoroscopeGuidePage language={language} />} />
+        <Route path="/daily-card" element={showDeckLoader ? deckLoader : <DailyCardPage language={language} decks={decks} />} />
+        <Route path="/about" element={<AboutPage language={language} />} />
+        <Route path="/moon" element={<MoonPhasePage language={language} />} />
+        <Route path="/history" element={showDeckLoader ? deckLoader : <HistoryPage language={language} decks={decks} />} />
+        <Route path="/journey" element={showDeckLoader ? deckLoader : <JourneyPage language={language} decks={decks} />} />
+        <Route path="/notebook" element={<NotebookPage language={language} />} />
+        <Route path="/archive/:cardId?" element={showDeckLoader ? deckLoader : <ArchivePage language={language} decks={decks} />} />
+        <Route path="/spread/archive" element={showDeckLoader ? deckLoader : <ArchivePage language={language} decks={decks} tarot />} />
+        <Route path="/spread/archive/:cardId" element={showDeckLoader ? deckLoader : <CardDetailPage language={language} decks={decks} />} />
+        <Route path="/spread/knowledge" element={showDeckLoader ? deckLoader : <DailyBoundary><SpreadPage language={language} decks={decks} /></DailyBoundary>} />
+        <Route path="/spread/consult" element={showDeckLoader ? deckLoader : <DailyBoundary><SpreadPage language={language} decks={decks} /></DailyBoundary>} />
+        <Route path="/spread" element={showDeckLoader ? deckLoader : <SpreadPage language={language} decks={decks} />} />
+        <Route path="/meditation" element={<MeditationPage language={language} />} />
+        <Route path="/guide" element={<GuidePage language={language} />} />
+        <Route path="/guide/:slug" element={<LearningGuidePage language={language} />} />
+        <Route path="/blog" element={<BlogPage language={language} />} />
+        <Route path="/blog/:slug" element={<BlogPostPage language={language} />} />
+        <Route path="/contact" element={<PublicPage page="contact" language={language} />} />
+        <Route path="/privacy" element={<PublicPage page="privacy" language={language} />} />
+        <Route path="/cookies" element={<PublicPage page="cookies" language={language} />} />
+        <Route path="/editorial" element={<PublicPage page="editorial" language={language} />} />
+        <Route path="*" element={<NotFoundPage language={language} />} />
+      </Routes>
+    </Suspense>
   );
 }
 

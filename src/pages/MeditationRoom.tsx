@@ -36,12 +36,12 @@ export function MeditationPage({ language }: MeditationPageProps) {
     }, []);
 
     return (
-        <main style={{ flex: 1, padding: '2rem 1rem', maxWidth: '800px', margin: '0 auto' }}>
+        <main style={{ flex: 1, padding: 'clamp(1rem, 3vw, 2rem) 1rem', maxWidth: '800px', margin: '0 auto', width: '100%' }}>
             <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-                <h1 className="cinzel gold-text shimmer" style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>
+                <h1 className="cinzel gold-text shimmer" style={{ fontSize: 'clamp(2rem, 8vw, 3.5rem)', marginBottom: '1rem' }}>
                     {language === 'es' ? 'Cámara de Meditación' : 'Meditation Room'}
                 </h1>
-                <p className="serif" style={{ color: 'var(--text-secondary)', fontStyle: 'italic', fontSize: '1.2rem' }}>
+                <p className="serif" style={{ color: 'var(--text-secondary)', fontStyle: 'italic', fontSize: 'clamp(1rem, 3vw, 1.2rem)' }}>
                     {language === 'es' ? 'Sintoniza tu entorno para una conexión profunda.' : 'Tune your surroundings for a deep connection.'}
                 </p>
             </div>

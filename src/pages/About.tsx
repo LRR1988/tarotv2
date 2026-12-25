@@ -1,62 +1,18 @@
-import { motion } from 'framer-motion'
-import { translations, type Language } from '../data/translations'
+import { Link } from 'react-router-dom';
+import type { Language } from '../data/translations';
 
-interface AboutPageProps {
-    language: Language;
-}
-
-export function AboutPage({ language }: AboutPageProps) {
-    const t = translations[language];
-    const about = t.about;
-
-    return (
-        <main style={{ flex: 1, padding: '2rem 0' }}>
-            <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8 }}
-                className="glass"
-                style={{
-                    maxWidth: '800px',
-                    margin: '0 auto',
-                    padding: '4rem',
-                    borderRadius: '32px',
-                    border: '1px solid rgba(197, 160, 89, 0.2)',
-                    position: 'relative',
-                    overflow: 'hidden'
-                }}
-            >
-                <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-                    <h1 className="cinzel gold-text shimmer" style={{ fontSize: '3.5rem', marginBottom: '0.5rem' }}>{about.title}</h1>
-                    <p className="serif gold-text" style={{ fontSize: '1.2rem', opacity: 0.8, letterSpacing: '0.2em' }}>{about.role}</p>
-                    <div style={{
-                        height: '2px',
-                        width: '100px',
-                        background: 'linear-gradient(90deg, transparent, var(--gold), transparent)',
-                        margin: '2rem auto'
-                    }}></div>
-                </div>
-
-                <div className="serif" style={{ color: 'var(--text-primary)', fontSize: '1.1rem', lineHeight: '1.8' }}>
-                    {about.text.map((paragraph: string, index: number) => (
-                        <motion.p
-                            key={index}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.3 + index * 0.1 }}
-                            style={{
-                                marginBottom: '1.5rem',
-                                fontStyle: paragraph.startsWith('"') ? 'italic' : 'normal',
-                                color: paragraph.startsWith('"') ? 'var(--gold-light)' : 'var(--text-primary)',
-                                textAlign: paragraph.startsWith('"') ? 'center' : 'justify',
-                                fontSize: paragraph.startsWith('"') ? '1.3rem' : '1.1rem'
-                            }}
-                        >
-                            {paragraph}
-                        </motion.p>
-                    ))}
-                </div>
-            </motion.div>
-        </main>
-    );
+export function AboutPage({ language }: { language: Language }) {
+  const es = language === 'es';
+  return <main className="editorial-page">
+    <p className="eyebrow">ORÁCULO DE LUZ REY</p>
+    <h1 className="serif">{es ? 'Un lugar para hacer una pausa' : 'A place to pause'}</h1>
+    <p className="detail-lead">{es ? 'Este proyecto nace de una idea sencilla: un símbolo puede ayudarnos a mirar de otra manera lo que estamos viviendo.' : 'This project starts with a simple idea: a symbol can help us look differently at what we are experiencing.'}</p>
+    <section><h2 className="serif">{es ? 'Cuatro formas de mirarte' : 'Four ways of looking inward'}</h2><p>{es ? 'La Naturaleza, el Bestiario Mítico, los Oficios Perdidos y el Espejo de Emociones ofrecen cuatro lenguajes distintos. Sus cartas proponen preguntas concretas y prácticas breves de reflexión. Puedes elegir un mazo o dejar que la carta diaria te sorprenda.' : 'Nature, the Mythical Bestiary, Lost Trades and the Mirror of Emotions offer four different symbolic languages. Their cards suggest concrete questions and brief reflection practices.'}</p></section>
+    <section><h2 className="serif">{es ? 'La interpretación es tuya' : 'The interpretation is yours'}</h2><p>{es ? 'Las cartas no pueden asegurar qué ocurrirá ni decidir por ti. Puedes tomar una pregunta que te resulte útil, escribir sobre ella y dejar a un lado lo que no encaje contigo. El tarot y el horóscopo se ofrecen con ese mismo enfoque simbólico.' : 'Cards cannot guarantee what will happen or make decisions for you. Take a useful question, write about it and leave aside what does not fit. Tarot and horoscopes share that symbolic approach.'}</p></section>
+    <section><h2 className="serif">{es ? 'Cómo se organiza este proyecto' : 'How this project works'}</h2><p>{es ? 'Luz Rey es un proyecto independiente de exploración simbólica. El contenido se organiza en cinco mazos: cuatro oráculos de treinta cartas y un tarot de setenta y ocho. Cada ficha tiene un foco, tres perspectivas, preguntas y una práctica. Las ilustraciones acompañan esa lectura; no constituyen pruebas de acontecimientos ni de cualidades personales.' : 'Luz Rey is an independent symbolic reflection project with four thirty-card oracles and a seventy-eight-card tarot. Each card has a focus, three perspectives, questions and an optional practice.'}</p><p>{es ? 'La Naturaleza, el Bestiario y los Oficios utilizan reinterpretaciones contemporáneas. No afirmamos que estos significados sean una tradición antigua ni que procedan de una escuela única. En Emociones distinguimos experiencias cercanas mediante preguntas cotidianas, sin presentar el mazo como una clasificación clínica.' : 'The oracles use contemporary interpretations rather than claiming one ancient tradition or clinical classification.'}</p></section>
+    <section><h2 className="serif">{es ? 'Del contenido a una práctica' : 'From content to practice'}</h2><p>{es ? 'Las guías incluyen ejemplos ficticios completos para enseñar cómo separar hechos, interpretaciones y acciones. El recorrido Siete pasos para empezar algo conecta siete cartas con una idea que tú elijas. El cuaderno PDF permite hacer el mismo trabajo sobre papel. Son distintas formas de utilizar los símbolos, sin obligación de consultar una carta cada día.' : 'Worked fictional examples explain how to separate facts, interpretations and actions. The seven-step journey and its printable notebook offer ways to explore an idea at your own pace.'}</p><p><Link to="/guide/lectura-comentada">{es ? 'Ver una lectura comentada de principio a fin' : 'Read a complete worked example'}</Link></p></section>
+    <section><h2 className="serif">{es ? 'Revisión y límites' : 'Review and limits'}</h2><p>{es ? 'Los textos y parte de las ilustraciones se elaboran con asistencia de inteligencia artificial. La edición del sitio comprueba coherencia entre cartas, ejemplos, enlaces y funcionamiento. Esto no equivale a una revisión de especialistas en salud ni a una validación de predicciones. Las ampliaciones de IA se generan bajo petición y pueden contener errores.' : 'Texts and some illustrations are prepared with AI assistance. Editorial checks cover consistency, examples, links and functionality; they are not specialist health review or validation of predictions. Optional AI interpretations may contain errors.'}</p><p>{es ? 'Si encuentras dos lecturas demasiado parecidas, una explicación confusa o una función que falla, escribe indicando la página y el problema. Los cambios sustanciales de los artículos se reflejan en su fecha de revisión. No añadimos testimonios ni experiencias personales inventadas como prueba del valor de las cartas.' : 'Report unclear or repetitive readings and broken features through the contact page. Substantial article edits have a review date. We do not use invented testimonials as evidence.'}</p></section>
+    <section><h2 className="serif">{es ? 'Acceso y financiación' : 'Access and funding'}</h2><p>{es ? 'La biblioteca, las guías y el cuaderno están abiertos sin registro. El diario se guarda en tu navegador, con opciones para descargar una copia. Las aportaciones por PayPal son voluntarias y no desbloquean resultados especiales. La publicidad de AdSense aún no está activada; el uso de la web no depende de aceptar la medición de visitas.' : 'The library, guides and notebook are free without registration. Your journal stays in your browser. PayPal contributions are optional and do not unlock special outcomes. AdSense advertising is not active, and analytics consent is optional.'}</p></section>
+    <div className="footer-links"><Link to="/editorial">{es ? 'Criterio editorial' : 'Editorial policy'}</Link><Link to="/contact">{es ? 'Contacto' : 'Contact'}</Link><Link to="/daily-card">{es ? 'Mi carta de hoy' : 'My card today'}</Link></div>
+  </main>;
 }

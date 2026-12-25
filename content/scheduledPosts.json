@@ -1,0 +1,57 @@
+[
+  {
+    "id": "editorial-20261123-carta-no-encaja",
+    "slug": "que-hacer-cuando-una-carta-no-encaja",
+    "title": "Qué hacer cuando una carta no encaja contigo",
+    "excerpt": "Una lectura puede quedarse sin respuesta. Un ejemplo con La Gratitud y un ejercicio breve para distinguir una pregunta útil de una interpretación forzada.",
+    "published_at": "2026-11-23T09:00:00+01:00",
+    "reviewed_at": "2026-11-16",
+    "card_id": "emotions-gratitude",
+    "tags": ["lectura crítica", "gratitud", "primeros pasos"],
+    "content_file": "carta-no-encaja.md"
+  },
+  {
+    "id": "editorial-20261130-misma-carta",
+    "slug": "misma-carta-dos-situaciones-el-rio",
+    "title": "Una misma carta en dos situaciones: cómo cambia la interpretación",
+    "excerpt": "El Río acompaña dos casos: una excursión que necesita otra ruta y una colaboración que necesita límites. Aprende qué puede cambiar y qué conviene mantener.",
+    "published_at": "2026-11-30T09:00:00+01:00",
+    "reviewed_at": "2026-11-16",
+    "card_id": "nature-rio",
+    "tags": ["naturaleza", "contexto", "adaptación"],
+    "content_file": "misma-carta-dos-situaciones.md"
+  },
+  {
+    "id": "editorial-20261207-semana-compromisos",
+    "slug": "tirada-organizar-semana-demasiados-compromisos",
+    "title": "Una tirada para organizar una semana con demasiados compromisos",
+    "excerpt": "Una lectura comentada con Diez de Bastos, Dos de Oros y El Río: inventario de tareas, capacidad disponible y acuerdos concretos para una semana posible.",
+    "published_at": "2026-12-07T09:00:00+01:00",
+    "reviewed_at": "2026-11-16",
+    "card_id": "tarot_10_bastos",
+    "tags": ["tarot", "tirada comentada", "prioridades"],
+    "content_file": "semana-demasiados-compromisos.md"
+  },
+  {
+    "id": "editorial-20261214-revisar-lectura",
+    "slug": "revisar-lectura-siete-dias-sin-forzar-coincidencias",
+    "title": "Revisar una lectura después de siete días sin forzar coincidencias",
+    "excerpt": "Un ejemplo completo para volver a una nota, separar acciones y resultados, reconocer lo que no encajó y decidir qué merece otra semana de atención.",
+    "published_at": "2026-12-14T09:00:00+01:00",
+    "reviewed_at": "2026-11-16",
+    "card_id": "tarot_7_oros",
+    "tags": ["diario", "revisión", "lectura crítica"],
+    "content_file": "revisar-lectura-siete-dias.md"
+  },
+  {
+    "id": "editorial-20261221-cerrar-ano",
+    "slug": "cerrar-ano-sin-lista-de-exigencias",
+    "title": "Cerrar el año sin convertirlo en una lista de exigencias",
+    "excerpt": "Una pausa de diciembre con La Hoja: reconocer lo que termina, dejar una tarea preparada para después y cerrar un compromiso con cuidado, sin obligarte a sacar una lección de todo.",
+    "published_at": "2026-12-21T09:00:00+01:00",
+    "reviewed_at": "2026-11-17",
+    "card_id": "nature-hoja",
+    "tags": ["naturaleza", "cierre de año", "pausa"],
+    "content_file": "cerrar-ano-sin-exigencias.md"
+  }
+]

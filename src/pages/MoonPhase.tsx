@@ -11,16 +11,16 @@ export function MoonPhasePage({ language }: MoonPhasePageProps) {
     const moon = getMoonPhase();
 
     return (
-        <main style={{ flex: 1, padding: '2rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <main style={{ flex: 1, padding: 'clamp(1rem, 3vw, 2rem) 1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
             <motion.div
-                initial={{ opacity: 0, y: 30 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.2 }}
                 className="glass"
                 style={{
                     maxWidth: '800px',
                     width: '100%',
-                    padding: '5rem 3rem',
+                    padding: 'clamp(1.5rem, 5vw, 5rem) clamp(1rem, 4vw, 3rem)',
                     borderRadius: '60px',
                     border: '1px solid rgba(197, 160, 89, 0.2)',
                     textAlign: 'center',
@@ -38,25 +38,25 @@ export function MoonPhasePage({ language }: MoonPhasePageProps) {
                         filter: ['drop-shadow(0 0 20px rgba(197, 160, 89, 0.1))', 'drop-shadow(0 0 40px rgba(197, 160, 89, 0.5))', 'drop-shadow(0 0 20px rgba(197, 160, 89, 0.1))']
                     }}
                     transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-                    style={{ fontSize: '12rem', marginBottom: '0rem', lineHeight: 1 }}
+                    style={{ fontSize: 'clamp(4.5rem, 20vw, 12rem)', marginBottom: '0rem', lineHeight: 1 }}
                 >
                     {moon.icon}
                 </motion.div>
 
-                <h1 className="cinzel gold-text shimmer" style={{ fontSize: '3.5rem', marginBottom: '0.5rem', letterSpacing: '0.4em' }}>
+                <h1 className="cinzel gold-text shimmer" style={{ fontSize: 'clamp(1.7rem, 7vw, 3.5rem)', marginBottom: '0.5rem', letterSpacing: 'clamp(0.06em, 0.8vw, 0.22em)' }}>
                     {moon.name}
                 </h1>
 
-                <p className="serif" style={{ color: 'var(--text-secondary)', fontSize: '1.2rem', fontStyle: 'italic', marginBottom: '4rem', opacity: 0.8 }}>
+                <p className="serif" style={{ color: 'var(--text-secondary)', fontSize: 'clamp(1rem, 3vw, 1.2rem)', fontStyle: 'italic', marginBottom: 'clamp(1.5rem, 5vw, 4rem)', opacity: 0.8 }}>
                     {moon.desc}
                 </p>
 
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
+                    initial={false}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.5, duration: 1 }}
                     style={{
-                        padding: '3rem',
+                        padding: 'clamp(1rem, 4vw, 3rem)',
                         borderTop: '1px solid rgba(197, 160, 89, 0.2)',
                         background: 'linear-gradient(to bottom, rgba(197, 160, 89, 0.03), transparent)'
                     }}
@@ -67,7 +67,7 @@ export function MoonPhasePage({ language }: MoonPhasePageProps) {
                     </h2>
                     <p className="serif" style={{
                         color: 'var(--text-primary)',
-                        fontSize: '1.6rem',
+                        fontSize: 'clamp(1rem, 4vw, 1.6rem)',
                         lineHeight: '1.5',
                         fontStyle: 'italic',
                         maxWidth: '600px',

@@ -1,18 +1,28 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Heart, Coins, Activity, Zap, Loader2, X, Sparkles, Compass, Clock, HelpCircle, MessageCircle, Mail } from 'lucide-react'
 import { type Language } from '../data/translations'
-import { fetchDailyHoroscope, type Horoscope, generateExpansionSynthesis, syncAllMissingHoroscopes } from '../lib/horoscopeService'
+import { type Horoscope, generateExpansionSynthesis } from '../lib/horoscopeService'
 import { type OracleDeck, type OracleCard as IOracleCard } from '../data/oracles'
 import { OracleCard } from '../components/OracleCard'
 import { WaitPopup } from '../components/WaitPopup'
 import { ChatRoom } from '../components/ChatRoom'
+import { readStorage, readStored, subscribeStorage, writeStored, localDateKey } from '../lib/storage'
 import { translations } from '../data/translations'
+import { getSymbolicHoroscope } from '../data/signReflections';
+import { useDialog } from '../hooks/useDialog'
 
 interface HoroscopePageProps {
     language: Language;
     decks: OracleDeck[];
+}
+
+interface ExpansionDraw { areaTitle: string; cardId: string; synthesis: string; sign: string }
+function isExpansion(value: unknown): value is ExpansionDraw {
+    if (!value || typeof value !== 'object') return false;
+    const draw = value as Record<string, unknown>;
+    return ['areaTitle', 'cardId', 'synthesis', 'sign'].every(key => typeof draw[key] === 'string');
 }
 
 const zodiacSignsInfo = [
@@ -38,6 +48,25 @@ const MAJOR_ARCANA_NAMES = [
     'El Juicio', 'El Mundo'
 ];
 
+const zodiacBadgeStyle: CSSProperties = {
+    width: '84px',
+    height: '84px',
+    borderRadius: '50%',
+    display: 'grid',
+    placeItems: 'center',
+    margin: '0 auto 1rem',
+    border: '1px solid rgba(197, 160, 89, 0.45)',
+    background: 'radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.16), rgba(197, 160, 89, 0.12) 48%, rgba(5, 5, 8, 0.22) 100%)',
+    boxShadow: 'inset 0 0 18px rgba(197, 160, 89, 0.16), 0 10px 26px rgba(0, 0, 0, 0.3)'
+};
+
+const zodiacGlyphStyle: CSSProperties = {
+    fontSize: '2.6rem',
+    lineHeight: 1,
+    color: 'var(--gold-light)',
+    textShadow: '0 0 16px rgba(197, 160, 89, 0.4)'
+};
+
 export function HoroscopePage({ language, decks }: HoroscopePageProps) {
     const [selectedSign, setSelectedSign] = useState<string | null>(null);
     const [horoscope, setHoroscope] = useState<Horoscope | null>(null);
@@ -47,14 +76,22 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
     const [aiSynthesis, setAiSynthesis] = useState<string | null>(null);
     const [isDrawing, setIsDrawing] = useState(false);
     const [isSynthesizing, setIsSynthesizing] = useState(false);
-    const [dailyDraw, setDailyDraw] = useState<{ areaTitle: string, cardId: string, synthesis: string, sign: string } | null>(() => {
-        const today = new Date().toISOString().split('T')[0];
-        const saved = localStorage.getItem(`horoscope_expansion_${today}`);
-        return saved ? JSON.parse(saved) : null;
-    });
+    const dailyKey = `horoscope_expansion_${localDateKey()}`;
+    const rawDraw = useSyncExternalStore(subscribeStorage, () => readStorage(dailyKey), () => null);
+    const dailyDraw = useMemo(() => {
+        try { const value: unknown = JSON.parse(rawDraw ?? 'null'); return isExpansion(value) ? value : null; }
+        catch { return null; }
+    }, [rawDraw]);
     const [showWaitPopup, setShowWaitPopup] = useState(false);
     const [showChat, setShowChat] = useState(false);
     const [timeLeft, setTimeLeft] = useState<number | null>(null);
+    const expansionRequest = useRef(0);
+    const closeExpansion = () => {
+        expansionRequest.current++;
+        setExpansionCard(null); setIsDrawing(false); setSelectedArea(null); setIsSynthesizing(false);
+    };
+    const expansionDialog = useDialog(isDrawing || expansionCard !== null, closeExpansion);
+    useEffect(() => () => { expansionRequest.current++; }, []);
 
     useEffect(() => {
         const updateTimer = () => {
@@ -70,40 +107,27 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
     }, []);
 
     useEffect(() => {
-        syncAllMissingHoroscopes();
-    }, []);
-
-    // Force cleanup of modals and overlays when unmounting
-    useEffect(() => {
-        return () => {
-            setShowWaitPopup(false);
-            setExpansionCard(null);
-            setIsDrawing(false);
-            setIsSynthesizing(false);
-            setSelectedArea(null);
-            setShowChat(false);
-        };
-    }, []);
-
-    useEffect(() => {
+        let cancelled = false;
         if (selectedSign) {
             const loadHoroscope = async () => {
                 setLoading(true);
-                const data = await fetchDailyHoroscope(selectedSign);
-                setHoroscope(data);
-                setLoading(false);
+                const data = getSymbolicHoroscope(selectedSign);
+                if (!cancelled) { setHoroscope(data); setLoading(false); }
             };
             loadHoroscope();
         }
+        return () => { cancelled = true; };
     }, [selectedSign]);
 
     const handleApplyTarot = async (area: { title: string, content: string, color: string }) => {
-        if (dailyDraw) {
+        if (isDrawing || isSynthesizing) return;
+        if (readStored(dailyKey, null, isExpansion)) {
             setShowWaitPopup(true);
             return;
         }
 
         setSelectedArea(area);
+        const requestId = ++expansionRequest.current;
         setAiSynthesis(null);
         setIsDrawing(true);
 
@@ -122,9 +146,12 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
 
             const randomIndex = Math.floor(Math.random() * majorArcana.length);
             const card = majorArcana[randomIndex];
+            const drawData = { areaTitle: area.title, cardId: card.id, synthesis: '', sign: selectedSign || '' };
+            writeStored(dailyKey, drawData);
 
             // Wait for dramatic effect
             await new Promise(resolve => setTimeout(resolve, 2000));
+            if (requestId !== expansionRequest.current) return;
             setExpansionCard(card);
             setIsDrawing(false);
 
@@ -133,27 +160,16 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
                 const synthesis = await generateExpansionSynthesis(
                     selectedSign || '',
                     area.title,
-                    area.content,
-                    card.name,
-                    card.interpretation_present
+                    card.id,
+                    language
                 );
 
-                setAiSynthesis(synthesis);
-
-                // Save for the rest of the day
-                const today = new Date().toISOString().split('T')[0];
-                const drawData = {
-                    areaTitle: area.title,
-                    cardId: card.id,
-                    synthesis: synthesis || '',
-                    sign: selectedSign || ''
-                };
-                localStorage.setItem(`horoscope_expansion_${today}`, JSON.stringify(drawData));
-                setDailyDraw(drawData);
+                writeStored(dailyKey, { ...drawData, synthesis: synthesis || '' });
+                if (requestId === expansionRequest.current) setAiSynthesis(synthesis);
             } catch (error) {
                 console.error("Synthesis failed:", error);
             } finally {
-                setIsSynthesizing(false);
+                if (requestId === expansionRequest.current) setIsSynthesizing(false);
             }
         } else {
             setIsDrawing(false);
@@ -168,7 +184,7 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
         // If we need to change signs or load data
         if (selectedSign !== dailyDraw.sign || !horoscope) {
             setLoading(true);
-            currentHoroscope = await fetchDailyHoroscope(dailyDraw.sign);
+            currentHoroscope = getSymbolicHoroscope(dailyDraw.sign);
             setSelectedSign(dailyDraw.sign);
             setHoroscope(currentHoroscope);
             setLoading(false);
@@ -181,23 +197,21 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
         if (card) {
             // Identify original area color and field
             let color = '#10b981';
-            let contentKey = 'health';
-            const isEs = language === 'es';
-
-            if (dailyDraw.areaTitle === (isEs ? 'Dinero' : 'Money')) {
+            let contentKey: 'health' | 'money' | 'love' | 'energy' = 'health';
+            if (['Dinero', 'Money'].includes(dailyDraw.areaTitle)) {
                 color = '#f59e0b';
                 contentKey = 'money';
-            } else if (dailyDraw.areaTitle === (isEs ? 'Amor' : 'Love')) {
+            } else if (['Amor', 'Love'].includes(dailyDraw.areaTitle)) {
                 color = '#ef4444';
                 contentKey = 'love';
-            } else if (dailyDraw.areaTitle === (isEs ? 'Energía' : 'Energy')) {
+            } else if (['Energía', 'Energy'].includes(dailyDraw.areaTitle)) {
                 color = '#8b5cf6';
                 contentKey = 'energy';
             }
 
             setSelectedArea({
                 title: dailyDraw.areaTitle,
-                content: (currentHoroscope as any)[contentKey] || '',
+                content: currentHoroscope[contentKey] || '',
                 color
             });
             setExpansionCard(card);
@@ -206,20 +220,20 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
     };
 
     return (
-        <main style={{ flex: 1, padding: '2rem 0' }}>
+        <main style={{ flex: 1, padding: 'clamp(1rem, 3vw, 2rem) 0', width: '100%' }}>
             <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8 }}
                 style={{ textAlign: 'center', marginBottom: '4rem' }}
             >
-                <h1 className="cinzel gold-text shimmer" style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>
-                    {language === 'es' ? 'Horóscopo Celestial' : 'Celestial Horoscope'}
+                <h1 className="cinzel gold-text shimmer" style={{ fontSize: 'clamp(2rem, 8vw, 3.5rem)', marginBottom: '1rem' }}>
+                    {language === 'es' ? 'Signos para reflexionar' : 'Signs for reflection'}
                 </h1>
                 <p style={{ color: 'var(--text-secondary)', fontSize: '1.2rem', maxWidth: '700px', margin: '0 auto 1.5rem', fontStyle: 'italic' }}>
                     {language === 'es'
-                        ? 'Las estrellas susurran los secretos del cosmos. Encuentra tu guía estelar para hoy.'
-                        : 'The stars whisper the secrets of the cosmos. Find your stellar guide for today.'}
+                        ? 'Doce símbolos, cuatro perspectivas cotidianas. Lecturas sin fecha para escribir y hacerte preguntas; no son predicciones ni se renuevan cada día.'
+                        : 'Twelve symbols, four everyday perspectives. Undated writing prompts, not predictions or daily updates. The readings are currently in Spanish.'}
                 </p>
                 <Link
                     to="/horoscope/guide"
@@ -244,14 +258,15 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
             {!selectedSign ? (
                 <div style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))',
                     gap: '2rem',
                     padding: '0 1rem'
                 }}>
                     {zodiacSignsInfo.map((sign, index) => (
-                        <motion.div
+                        <motion.button
                             key={sign.name}
-                            initial={{ opacity: 0, scale: 0.9 }}
+                            type="button"
+                            initial={false}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ delay: index * 0.05 }}
                             className="glass"
@@ -267,19 +282,21 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
                                 overflow: 'hidden'
                             }}
                         >
-                            <div style={{ fontSize: '3rem', marginBottom: '1rem', display: 'block' }}>{sign.icon}</div>
+                            <div style={zodiacBadgeStyle}>
+                                <span style={zodiacGlyphStyle}>{sign.icon}</span>
+                            </div>
                             <h3 className="cinzel gold-text" style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{sign.name}</h3>
                             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>{sign.date}</p>
                             <div style={{ height: '1px', background: 'linear-gradient(90deg, transparent, var(--gold), transparent)', opacity: 0.3, margin: '1rem 0' }}></div>
                             <p style={{ color: 'var(--text-primary)', fontSize: '0.9rem', opacity: 0.7 }}>
-                                {language === 'es' ? 'Click para revelar tu destino' : 'Click to reveal your destiny'}
+                                {language === 'es' ? 'Explorar esta perspectiva' : 'Explore this perspective'}
                             </p>
-                        </motion.div>
+                        </motion.button>
                     ))}
                 </div>
             ) : (
                 <motion.div
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={false}
                     animate={{ opacity: 1, x: 0 }}
                     style={{ maxWidth: '900px', margin: '0 auto', padding: '0 1rem' }}
                 >
@@ -300,14 +317,16 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
                         {language === 'es' ? '← Volver a los signos' : '← Back to signs'}
                     </button>
 
-                    <div className="glass" style={{ padding: '3rem', borderRadius: '32px' }}>
+                    <div className="glass" style={{ padding: 'clamp(1.25rem, 4vw, 3rem)', borderRadius: '32px' }}>
                         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-                            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>
-                                {zodiacSignsInfo.find(s => s.name === selectedSign)?.icon}
+                            <div style={{ ...zodiacBadgeStyle, width: '104px', height: '104px', marginBottom: '1rem' }}>
+                                <span style={{ ...zodiacGlyphStyle, fontSize: '3.1rem' }}>
+                                    {zodiacSignsInfo.find(s => s.name === selectedSign)?.icon}
+                                </span>
                             </div>
                             <h2 className="cinzel gold-text shimmer" style={{ fontSize: '3rem' }}>{selectedSign}</h2>
                             <p className="serif" style={{ color: 'var(--text-secondary)', opacity: 0.8 }}>
-                                {new Date().toLocaleDateString(language === 'es' ? 'es-ES' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
+                                {language === 'es' ? 'Lectura simbólica sin fecha · Edición del 16/11/2026' : 'Undated symbolic reading · Edition of 16 November 2026'}
                             </p>
                         </div>
 
@@ -315,13 +334,13 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '4rem' }}>
                                 <Loader2 size={48} className="gold-text spin" />
                                 <p className="serif gold-text" style={{ marginTop: '2rem' }}>
-                                    {language === 'es' ? 'Consultando a los astros...' : 'Consulting the stars...'}
+                                    {language === 'es' ? 'Abriendo la lectura…' : 'Opening the reading…'}
                                 </p>
                             </div>
                         ) : horoscope ? (
                             <div style={{
                                 display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                                gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',
                                 gap: '2rem'
                             }}>
                                 <StatCard
@@ -375,7 +394,7 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
                             </div>
                         ) : (
                             <div style={{ textAlign: 'center', padding: '2rem' }}>
-                                <p>{language === 'es' ? 'Las nubes ocultan las estrellas hoy. Reintenta más tarde.' : 'Clouds hide the stars today. Try again later.'}</p>
+                                <p>{language === 'es' ? 'No encontramos esta lectura. Puedes volver al selector o explorar la biblioteca.' : 'This reading could not be found. Return to the signs or explore the library.'}</p>
                             </div>
                         )}
                     </div>
@@ -397,7 +416,12 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
             <AnimatePresence>
                 {(isDrawing || expansionCard) && (
                     <motion.div
-                        initial={{ opacity: 0 }}
+                        ref={expansionDialog}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={language === 'es' ? 'Consejo del tarot' : 'Tarot advice'}
+                        tabIndex={-1}
+                        initial={false}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         style={{
@@ -414,7 +438,8 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
                         }}
                     >
                         <button
-                            onClick={() => { setExpansionCard(null); setIsDrawing(false); setSelectedArea(null); }}
+                            onClick={closeExpansion}
+                            aria-label={language === 'es' ? 'Cerrar consejo' : 'Close advice'}
                             className="glass"
                             style={{
                                 position: 'absolute',
@@ -452,7 +477,7 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
                                 </div>
                             ) : expansionCard && (
                                 <motion.div
-                                    initial={{ opacity: 0, y: 30 }}
+                                    initial={false}
                                     animate={{ opacity: 1, y: 0 }}
                                 >
                                     <div style={{ marginBottom: '3rem', borderBottom: '1px solid rgba(197, 160, 89, 0.2)', paddingBottom: '2rem' }}>
@@ -494,17 +519,17 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
                                             </div>
                                         ) : aiSynthesis ? (
                                             <motion.p
-                                                initial={{ opacity: 0 }}
+                                                initial={false}
                                                 animate={{ opacity: 1 }}
                                                 style={{ fontSize: '1.1rem', lineHeight: '1.8', color: 'var(--text-primary)', textAlign: 'center', fontStyle: 'italic' }}
                                             >
                                                 "{aiSynthesis}"
                                             </motion.p>
-                                        ) : null}
+                                        ) : <p role="status" className="reading-note">{language === 'es' ? 'La interpretación adicional no está disponible ahora. Tu carta está guardada y puedes leer su significado arriba.' : 'The additional interpretation is unavailable now. Your card is saved; you can read its meaning above.'}</p>}
                                     </div>
 
                                     <button
-                                        onClick={() => { setExpansionCard(null); setSelectedArea(null); }}
+                                        onClick={closeExpansion}
                                         className="oracle-button cinzel"
                                         style={{ marginTop: '3rem', padding: '1rem 3rem' }}
                                     >
@@ -520,7 +545,7 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
             {/* Email Consultation Section */}
             {selectedSign && (
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
                     style={{
                         maxWidth: '900px',
@@ -534,7 +559,7 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
                 >
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', alignItems: 'center' }}>
                         <a
-                            href={`mailto:hola@luzrey.com?subject=${translations[language].horoscopeGuide.email_subject}: ${selectedSign}&body=${translations[language].horoscopeGuide.email_body} ${selectedSign}...`}
+                            href={`mailto:hola@oraculoluzrey.com?subject=${translations[language].horoscopeGuide.email_subject}: ${selectedSign}&body=${translations[language].horoscopeGuide.email_body} ${selectedSign}...`}
                             className="oracle-button cinzel shimmer"
                             style={{
                                 padding: '1.2rem 2.5rem',
@@ -574,7 +599,7 @@ export function HoroscopePage({ language, decks }: HoroscopePageProps) {
                 <AnimatePresence>
                     {showChat && (
                         <motion.div
-                            initial={{ opacity: 0, height: 0 }}
+                            initial={false}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
                             style={{ overflow: 'hidden' }}
@@ -608,7 +633,7 @@ function StatCard({ icon, title, content, color, onSelect, language, isLocked, h
 }) {
     return (
         <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             whileHover={{ y: -5, background: 'rgba(197, 160, 89, 0.05)' }}
             className="glass"
@@ -626,7 +651,17 @@ function StatCard({ icon, title, content, color, onSelect, language, isLocked, h
             }}
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-                <div style={{ color }}>{icon}</div>
+                <div style={{
+                    color,
+                    width: '40px',
+                    height: '40px',
+                    borderRadius: '50%',
+                    display: 'grid',
+                    placeItems: 'center',
+                    background: `${color}1f`,
+                    border: `1px solid ${color}66`,
+                    boxShadow: `inset 0 0 10px ${color}40`
+                }}>{icon}</div>
                 <h4 className="cinzel" style={{ fontSize: '1.2rem', color: 'var(--gold-light)' }}>{title}</h4>
             </div>
             <div style={{ lineHeight: '1.6', color: 'var(--text-primary)', fontStyle: 'italic', flex: 1 }}>

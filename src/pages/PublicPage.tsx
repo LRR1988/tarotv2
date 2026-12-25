@@ -1,0 +1,49 @@
+import { Link } from 'react-router-dom';
+import type { Language } from '../data/translations';
+
+const content = {
+  contact: { title: 'Hablemos', intro: 'Un espacio para tus preguntas, comentarios e incidencias.', sections: [
+    ['Contacto', 'Puedes escribir al correo que figura a continuación. Si encuentras un problema, indica la página y qué ocurrió. Evita enviar datos sensibles o información de otras personas.'],
+    ['Consultas sobre tus datos', 'Puedes utilizar el mismo correo para solicitar información o la eliminación de un mensaje del chat. El diario y las cartas guardadas en tu navegador se gestionan en ese dispositivo.'],
+  ] },
+  privacy: { title: 'Privacidad', intro: 'Qué información utiliza este espacio y dónde se guarda.', sections: [
+    ['Tus cartas y tu diario', 'La carta diaria, las tiradas, las favoritas, el historial y las notas del recorrido se guardan en tu navegador. Las notas no se envían a la IA ni se sincronizan automáticamente entre dispositivos. Se conservan las últimas 365 entradas del diario. Puedes descargar una copia JSON y restaurarla en otro navegador, o guardar un archivo de texto para leer. Las copias contienen tus notas privadas: guárdalas en un lugar de confianza. Si borras los datos del sitio sin una copia, perderás ese contenido.'],
+    ['Compartir una carta', 'Las imágenes para compartir se componen en tu dispositivo con la ilustración y una pregunta pública. No incluyen tus notas del diario ni del recorrido. Al elegir una aplicación para compartir, decides qué servicio recibe la imagen. Los archivos de restauración se leen localmente y no se envían al servidor.'],
+    ['Consultas con inteligencia artificial', 'Si escribes una pregunta para pedir una interpretación, se envía junto a las cartas a OpenRouter y al proveedor que atiende la solicitud. El servidor de este proyecto no guarda el texto de esas consultas. Evita incluir nombres completos, datos de salud, direcciones o información confidencial. Los proveedores externos aplican sus propias condiciones de tratamiento de datos.'],
+    ['El chat es público', 'El nombre que elijas y tus mensajes se almacenan en Supabase y son visibles para otras personas. Usa un alias y no publiques datos personales. Mostrar solo los mensajes del día no implica que todos los registros históricos se borren de inmediato. Puedes solicitar su eliminación por correo.'],
+    ['Datos técnicos y servicios externos', 'El alojamiento puede registrar información técnica de las conexiones. Para limitar abusos, el servicio de interpretación cuenta solicitudes mediante un identificador derivado de la dirección de red, que se renueva cada día. Las tipografías se descargan desde Google Fonts.'],
+    ['Medición opcional', 'Cuando la medición está habilitada y la aceptas, Google Analytics recibe visitas a páginas públicas, uso de funciones, clics de descarga y compartición. No enviamos a la medición el texto de tus notas, mensajes o preguntas, ni parámetros de las direcciones que visitas. El origen externo de una visita se reduce a su dominio. Google recibe además datos técnicos de la conexión y utiliza identificadores de cookies. Puedes rechazar la medición o retirar el permiso en Preferencias de medición, al pie de cada página. Rechazarla no limita las funciones de la web.'],
+    ['Publicidad y donaciones', 'Esta versión no carga anuncios. La medición opcional no se utiliza para activar publicidad personalizada. Las donaciones abren PayPal, donde se aplican sus propias condiciones. Contamos el clic de salida si has aceptado la medición; no recibimos en Analytics una confirmación de pago.'],
+  ] },
+  cookies: { title: 'Cookies y almacenamiento', intro: 'La memoria de tu visita está bajo tu control.', sections: [
+    ['Almacenamiento funcional', 'Utilizamos localStorage para recordar tu carta del día, la tirada, el historial, las favoritas, las notas y pasos completados del recorrido y el alias del chat. No necesitas una cuenta para consultar las cartas. Estos datos permanecen en tu navegador hasta que se sustituyen o los eliminas.'],
+    ['Cómo borrarlo', 'Desde la configuración de privacidad de tu navegador puedes eliminar los datos de oraculoluzrey.com. Esto también borrará el diario guardado en ese dispositivo.'],
+    ['Tu elección de medición', 'Si Google Analytics está habilitado, puedes aceptarlo o rechazarlo con la misma facilidad. Guardamos tu elección en oracle_measurement_consent_v1 durante 180 días, salvo que la cambies o borres antes. Si el navegador bloquea el almacenamiento, la elección dura solo esta sesión. Antes de aceptar no cargamos la etiqueta de Analytics.'],
+    ['Cookies de Analytics', 'Solo con tu aceptación, Google Analytics puede guardar cookies _ga y _ga_* para distinguir navegadores y sesiones. Se configuran con una duración máxima de 180 días, sin renovarla en cada visita. No enviamos datos de formularios ni tus notas. Puedes cambiar tu elección al pie de la página; al retirarla borramos las cookies de Analytics de este sitio y recargamos la página para detener la herramienta. Tus notas guardadas se conservan.'],
+    ['Servicios externos', 'Google aplica su propia política de privacidad al procesar datos de Analytics. No cargamos scripts de publicidad. Al seguir un enlace externo, como el de PayPal, visitas otro servicio con su propia política de cookies.'],
+  ] },
+  editorial: { title: 'Símbolos, con los pies en la tierra', intro: 'Nuestro criterio editorial y el papel de la inteligencia artificial.', sections: [
+    ['Para qué sirve una lectura', 'Entendemos las cartas como un recurso para formular preguntas y explorar perspectivas. Una lectura no prueba hechos ni determina el futuro. Tú decides qué tiene sentido en tu situación.'],
+    ['Una pregunta distinta en cada carta', 'Cada carta de la biblioteca tiene un tema propio, una mirada al pasado, otra al presente y una propuesta para preparar lo que viene. Las preguntas te invitan a explorar tu experiencia y las prácticas son opcionales: puedes adaptarlas o dejarlas pasar.'],
+    ['Cómo leemos los símbolos', 'Las lecturas son interpretaciones propias y contemporáneas. El tarot conserva sus figuras y palos; el bestiario utiliza criaturas como imágenes literarias, sin presentar sus relatos como hechos ni resumir con ellos toda una tradición cultural. Las figuras de la corte describen maneras de actuar que puede explorar cualquier persona.'],
+    ['Cómo se crea el contenido', 'Este proyecto utiliza inteligencia artificial para asistir en la elaboración y revisión de textos y parte de las ilustraciones. La edición de las cartas es una colección fija, no una respuesta generada cada vez que abres una ficha. Las ampliaciones personalizadas sí se generan a partir de tu pregunta y las cartas seleccionadas. Pueden contener errores y no deben presentarse como conocimiento comprobado.'],
+    ['Qué comprobamos al editar', 'Comparamos las preguntas y los matices de cartas próximas, revisamos que los ejemplos describan situaciones comprensibles y comprobamos los enlaces y el funcionamiento. Las comprobaciones automáticas detectan duplicados literales y campos incompletos, pero no certifican la calidad de una interpretación. No atribuimos esta revisión a especialistas ni a un equipo que no se haya identificado.'],
+    ['Ejemplos, referencias y autoría', 'Los ejemplos de las guías y artículos son situaciones ficticias para explicar un método. No son testimonios ni casos atendidos por el proyecto. Los textos se publican bajo el nombre Oráculo de Luz Rey. Cuando explicamos una tradición o un dato histórico, debemos identificar una fuente y distinguirla de nuestra interpretación. Una asociación creativa entre una criatura y una pregunta no demuestra el significado de esa criatura en todas las culturas.'],
+    ['Publicación y mantenimiento', 'Los artículos se preparan como borradores. Se conserva la fecha de publicación original y la fecha de revisión cambia cuando hay una modificación material del texto. Las guías prácticas y las lecturas simbólicas por signo se editaron el 16/11/2026. Estas últimas no se presentan como pronósticos del día: la actualización diaria anterior no se estaba manteniendo. Si detectas una inexactitud, puedes comunicárnosla indicando la página y el pasaje.'],
+    ['Límites de la orientación', 'Los textos son recursos de reflexión y entretenimiento. Las decisiones sobre salud, dinero o asuntos legales requieren información contrastada y, cuando corresponda, asesoramiento profesional.'],
+  ] },
+};
+
+export function PublicPage({ page, language }: { page: keyof typeof content; language: Language }) {
+  const data = content[page];
+  return <main className="editorial-page"><p className="eyebrow">ORÁCULO DE LUZ REY</p><h1 className="serif">{data.title}</h1><p className="detail-lead">{data.intro}</p>
+    {language === 'en' && <p className="reading-note">This information is currently available in Spanish.</p>}
+    {data.sections.map(([title, text]) => <section key={title}><h2 className="serif">{title}</h2><p>{text}</p></section>)}
+    {(page === 'privacy' || page === 'cookies') && <p><a href="https://policies.google.com/privacy?hl=es" target="_blank" rel="noopener noreferrer">Política de privacidad de Google</a></p>}
+    <p>Contacto: <a href="mailto:hola@oraculoluzrey.com">hola@oraculoluzrey.com</a></p>
+  </main>;
+}
+
+export function NotFoundPage({ language }: { language: Language }) {
+  return <main className="editorial-page"><p className="eyebrow">404</p><h1 className="serif">{language === 'es' ? 'Esta página no está aquí' : 'This page is not here'}</h1><p>{language === 'es' ? 'Puedes volver al inicio o explorar la biblioteca de cartas.' : 'Return home or explore the card library.'}</p><Link className="primary-action" to="/">{language === 'es' ? 'Volver al inicio' : 'Return home'}</Link></main>;
+}

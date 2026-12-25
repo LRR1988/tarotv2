@@ -17,7 +17,7 @@ export const translations = {
                 about: 'Sobre mí'
             },
             timeLeft: 'Próxima carta en:',
-            mixing: 'Mezclando el destino...',
+            mixing: 'Seleccionando una carta...',
             selector: {
                 title: 'Elige tu Sendero',
                 subtitle: 'Sintoniza con tu intención y selecciona el mazo que resonará con tu alma en este ciclo.',
@@ -38,7 +38,7 @@ export const translations = {
             text2: 'Respira profundamente antes de elegir.',
             lenses: {
                 title: 'Las Tres Lentes',
-                intro: 'Cada carta se manifiesta a través de una de las tres perspectivas temporales, elegida por el destino para ti:',
+                intro: 'Cada carta se manifiesta a través de una de las tres perspectivas temporales, seleccionada al azar para ofrecerte un enfoque:',
                 past: { title: 'La Raíz (Pasado)', desc: 'Mira hacia tus orígenes y lecciones aprendidas que aún resuenan hoy.' },
                 present: { title: 'El Ahora (Presente)', desc: 'Enfoque en tu energía actual, desafíos inmediatos y oportunidades presentes.' },
                 future: { title: 'La Semilla (Futuro)', desc: 'Preparación y visión de lo que está por germinar si cuidas tu intención.' }
@@ -51,36 +51,14 @@ export const translations = {
                 emotions: { title: 'Emociones', desc: 'Exploración del paisaje interno y el equilibrio del corazón.' }
             },
             action: {
-                title: 'Acción y Ritual',
-                desc: 'Cada carta te sugerirá un acto concreto. Realízalo para anclar la energía de la lectura.'
+                title: 'Una práctica opcional',
+                desc: 'Cada carta propone una práctica. Puedes adaptarla a tus circunstancias o dejarla pasar.'
             },
             button: 'Entendido'
         },
         horoscopeGuide: {
-            title: 'Guía del Horóscopo',
-            subtitle: 'Cómo leer los mensajes de los astros y el Tarot.',
-            sections: {
-                daily: {
-                    title: 'Ciclo Diario',
-                    desc: 'Cada día, las posiciones planetarias ofrecen una guía general para tu signo. Esta lectura se renueva a medianoche.'
-                },
-                areas: {
-                    title: 'Las Cuatro Esferas',
-                    desc: 'Salud, Dinero, Amor y Energía. Cada área recibe una influencia específica para ayudarte a navegar tu jornada.'
-                },
-                expansion: {
-                    title: 'Expansión con Tarot',
-                    desc: 'Una vez al día, puedes elegir una de las esferas para profundizar. El Oráculo invocará un Arcano Mayor para revelar el subtexto espiritual de tu situación.'
-                },
-                synthesis: {
-                    title: 'La Síntesis',
-                    desc: 'Luz Rey fusiona la predicción astrológica con la sabiduría del Arcano para ofrecerte un consejo práctico y personalizado.'
-                }
-            },
-            limit: 'Recuerda: solo puedes realizar una expansión profunda cada 24 horas. Elige con sabiduría dónde necesitas más claridad hoy.',
-            back: 'Volver al Horóscopo',
-            email_subject: 'Consulta Horóscopo',
-            email_body: 'Hola Luz, he consultado mi horóscopo de hoy para el signo de'
+            email_subject: 'Comentario sobre una lectura por signo',
+            email_body: 'Hola, quiero comentar la lectura simbólica del signo'
         },
         deckSelector: {
             cards_count: '30 Cartas Únicas'
@@ -149,7 +127,10 @@ export const translations = {
             next_consult: 'Nueva consulta en:',
             chat_button: 'Ir al Círculo del Mazo (Chat)',
             email_button: 'Contactar con Luz Rey por Email',
-            see_card: 'Ver mi carta de hoy'
+            see_card: 'Ver mi carta de hoy',
+            master_title: 'Alta Consulta Realizada',
+            master_text: 'Solo puedes realizar una Alta Consulta cada 24 horas. Este límite preserva la profundidad y el valor de cada lectura. El Oráculo se renueva a medianoche.',
+            see_consultation: 'Ver mi consulta de hoy'
         },
         chat: {
             title: 'Círculo del',
@@ -164,7 +145,7 @@ export const translations = {
             change_nick: 'Cambiar apodo',
             mandala_info: 'Este chat funciona como un Mandala: a medianoche, todas las palabras se disuelven para dejar espacio a un nuevo amanecer.',
             horoscope_title: 'Círculo de los Astros',
-            horoscope_subtitle: 'Un espacio compartido para reflexionar sobre los mensajes celestiales de hoy.'
+            horoscope_subtitle: 'Un espacio público para compartir reflexiones sobre los símbolos.'
         },
         spreads: {
             tabs: {
@@ -232,7 +213,7 @@ export const translations = {
             text2: 'Breathe deeply before choosing.',
             lenses: {
                 title: 'The Three Lenses',
-                intro: 'Each card manifests through one of three temporal perspectives, chosen by destiny for you:',
+                intro: 'Each card manifests through one of three temporal perspectives, selected at random to offer a perspective:',
                 past: { title: 'The Root (Past)', desc: 'Look at your origins and learned lessons that still resonate today.' },
                 present: { title: 'The Now (Present)', desc: 'Focus on your current energy, immediate challenges, and present opportunities.' },
                 future: { title: 'The Seed (Future)', desc: 'Preparation and vision of what is to germinate if you tend to your intention.' }
@@ -245,36 +226,14 @@ export const translations = {
                 emotions: { title: 'Emotions', desc: 'Exploration of the inner landscape and the heart\'s balance.' }
             },
             action: {
-                title: 'Action and Ritual',
-                desc: 'Each card will suggest a concrete act. Perform it to anchor the reading\'s energy.'
+                title: 'An optional practice',
+                desc: 'Each card suggests a practice. Adapt it to your circumstances or leave it aside.'
             },
             button: 'Understood'
         },
         horoscopeGuide: {
-            title: 'Horoscope Guide',
-            subtitle: 'How to read the messages of the stars and the Tarot.',
-            sections: {
-                daily: {
-                    title: 'Daily Cycle',
-                    desc: 'Every day, planetary positions offer a general guide for your sign. This reading is renewed at midnight.'
-                },
-                areas: {
-                    title: 'The Four Spheres',
-                    desc: 'Health, Money, Love, and Energy. Each area receives a specific influence to help you navigate your day.'
-                },
-                expansion: {
-                    title: 'Tarot Expansion',
-                    desc: 'Once a day, you can choose one of the spheres to go deeper. The Oracle will summon a Major Arcanum to reveal the spiritual subtext of your situation.'
-                },
-                synthesis: {
-                    title: 'The Synthesis',
-                    desc: 'Luz Rey merges the astrological prediction with the Arcanum\'s wisdom to offer you practical, personalized advice.'
-                }
-            },
-            limit: 'Remember: you can only perform one deep expansion every 24 hours. Choose wisely where you need most clarity today.',
-            back: 'Back to Horoscope',
-            email_subject: 'Horoscope Consultation',
-            email_body: 'Hello Luz, I have consulted my horoscope today for the sign of'
+            email_subject: 'Feedback on a symbolic sign reading',
+            email_body: 'Hello, I would like to comment on the symbolic reading for'
         },
         deckSelector: {
             cards_count: '30 Unique Cards'
@@ -343,7 +302,10 @@ export const translations = {
             next_consult: 'New consultation in:',
             chat_button: 'Go to Deck Circle (Chat)',
             email_button: 'Contact Luz Rey by Email',
-            see_card: 'See my card for today'
+            see_card: 'See my card for today',
+            master_title: 'High Consultation Completed',
+            master_text: 'You can only perform one High Consultation every 24 hours. This limit preserves the depth and value of each reading. The Oracle renews at midnight.',
+            see_consultation: 'View my consultation for today'
         },
         chat: {
             title: 'Circle of',
@@ -358,7 +320,7 @@ export const translations = {
             change_nick: 'Change nickname',
             mandala_info: 'This chat works like a Mandala: at midnight, all words dissolve to leave space for a new dawn.',
             horoscope_title: 'Circle of Stars',
-            horoscope_subtitle: 'A shared space to reflect on today\'s celestial messages.'
+            horoscope_subtitle: 'A public space to reflect on the symbols.'
         },
         spreads: {
             tabs: {

@@ -1,18 +1,18 @@
 import { type OracleDeck } from '../data/oracles';
-import { TreeDeciduous, Eye, Key, Moon, Hourglass, Castle, Sparkles, Cloud } from 'lucide-react';
+import { type LucideIcon, TreeDeciduous, Eye, Hammer, Heart, Hourglass, House, Sparkles, Cloud } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { translations, type Language } from '../data/translations';
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, LucideIcon> = {
     Leaf: TreeDeciduous,
     Skull: Eye,
-    Home: Castle,
+    Home: House,
     Sparkles: Sparkles,
     Clock: Hourglass,
     Cloud: Cloud,
     Watch: Hourglass,
-    Hammer: Key,
-    Heart: Moon,
+    Hammer: Hammer,
+    Heart: Heart,
 };
 
 interface DeckSelectorProps {
@@ -37,9 +37,10 @@ export const DeckSelector = ({ decks, onSelect, disabled, onDisabledClick, langu
             {decks.map((deck, index) => {
                 const Icon = iconMap[deck.icon] || Sparkles;
                 return (
-                    <motion.div
+                    <motion.button
+                        type="button"
                         key={deck.id}
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={false}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.1 }}
                         whileHover={!disabled ? {
@@ -70,8 +71,20 @@ export const DeckSelector = ({ decks, onSelect, disabled, onDisabledClick, langu
                         {/* Decorative corner */}
                         <div style={{ position: 'absolute', top: 5, right: 5, width: 20, height: 20, borderTop: '2px solid var(--gold)', borderRight: '2px solid var(--gold)', opacity: 0.5 }}></div>
 
-                        <div style={{ color: 'var(--gold)', marginBottom: '0.5rem', filter: 'drop-shadow(0 0 10px rgba(197, 160, 89, 0.3))' }}>
-                            <Icon size={48} strokeWidth={1} />
+                        <div style={{
+                            color: 'var(--gold)',
+                            marginBottom: '0.5rem',
+                            filter: 'drop-shadow(0 0 10px rgba(197, 160, 89, 0.3))',
+                            width: '88px',
+                            height: '88px',
+                            borderRadius: '50%',
+                            display: 'grid',
+                            placeItems: 'center',
+                            background: 'radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14), rgba(197, 160, 89, 0.08) 45%, rgba(5, 5, 8, 0.15) 100%)',
+                            border: '1px solid rgba(197, 160, 89, 0.35)',
+                            boxShadow: 'inset 0 0 22px rgba(197, 160, 89, 0.12), 0 8px 20px rgba(0, 0, 0, 0.25)'
+                        }}>
+                            <Icon size={44} strokeWidth={1.4} />
                         </div>
                         <h3 className="cinzel gold-text shimmer" style={{ fontSize: '1.6rem', letterSpacing: '0.1em' }}>
                             {deck.id === 'monsters' || deck.id === 'trades' ? (
@@ -96,7 +109,7 @@ export const DeckSelector = ({ decks, onSelect, disabled, onDisabledClick, langu
                         }}>
                             {t.cards_count}
                         </div>
-                    </motion.div>
+                    </motion.button>
                 );
             })}
         </div>
